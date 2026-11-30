@@ -49,3 +49,25 @@ You'll use these in your write-up and slides. Template:
   - The prototype's style has to be something I can really build in Swing (colors, fonts, borders: yes; glows and animations: hard).
   - Hard mode only needs loops and if/else: win if you can, otherwise block, otherwise pick a random square.
 - **Next:** Click through the new prototype, take screenshots, and fill in `docs/04-ui-prototype.md`.
+
+## 2026-11-30: First Java build (board, Start screen, piece colors, History)
+- **Goal:** Start building the real Swing app.
+- **What I asked for:** Color options for the X and O pieces, then a playable app with names,
+  a computer opponent, colors, and History.
+- **How I steered / corrected Claude:**
+  - I asked for players to pick colors for X and O. Claude said emoji can't be recolored and
+    suggested plain letters. I chose to keep the emoji with color options anyway.
+  - I asked Claude to always ask if I want to see the app after every change.
+  - The first build was only a bare board. I pushed back: no names, no CPU mode, no colors,
+    no History, no "Are you sure?" warning. I told Claude to give players the options on a
+    screen before the game starts.
+  - I picked the color list (Cyan, Mint, Red, Blue, Yellow, Green, Black, Silver, Grey) and
+    then added a Rainbow gradient option.
+  - I asked for the Java app to look like my HTML prototype, with the full History screen.
+  - I decided to try an 8×8 board with 5 in a row, as a choice on the Start screen, on a
+    separate branch so I don't lose my working 3×3 game.
+- **What I learned:**
+  - "F1", "F2"... are feature numbers in my plan, not keyboard keys.
+  - The HTML prototype and the Java app are separate. The Java app is built one feature at a time.
+  - A Git tag like `plan-design-prototype` is a fixed snapshot, so it doesn't show newer work.
+- **Next:** Try the 8×8 board on a branch. Still to do: F4 "Are you sure?", F9 saving, F10 difficulty.

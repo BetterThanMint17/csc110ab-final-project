@@ -52,6 +52,7 @@ Tic-tac-toe (Arcade Game). Due Mon Nov 30. Final submission + demo Wed Dec 9.
 ### Could (stretch, only if every Must works by Dec 7)
 - [ ] Replay a past game step by step (move 1, move 2, ...)
 - [ ] 4×4 board
+- [ ] Piece colors: on the Start screen each player picks a color for their emoji piece (❌ / ⭕) (Red, Blue, Cyan, Mint, Yellow, Green, Black, Silver, Grey, Rainbow). UI only, not saved (D11)
 
 ## Build order
 | When | Build | Done? |

@@ -21,8 +21,7 @@ classDiagram
         -pickComputerSquare() int
         -findWinningSquare(mark) int
         +forfeitCurrentGame() void
-        +filterByPlayer(name) ArrayList~Game~
-        +filterByMode(mode) ArrayList~Game~
+        +filterGames(name, mode) ArrayList~Game~
         +getTotals() ArrayList~PlayerTotals~
     }
     class Game {
@@ -178,8 +177,7 @@ Constant: `COMPUTER_NAME = "Computer"`.
 | `private int findWinningSquare(String mark)` | Loops over the 8 lines. If a line has 2 of `mark` and 1 empty square, returns that square. Otherwise `-1` |
 | `boolean hasGameInProgress()` | True if there's a current game that isn't over and has at least 1 move (used for the "Are you sure?" pop-up) |
 | `void forfeitCurrentGame()` | With no moves, throws the game away. Otherwise forfeits it for the player whose turn it is, or for the human in Vs Computer mode (D4), and adds it to `history` |
-| `ArrayList<Game> filterByPlayer(String name)` | Games where `hasPlayer(name)` is true |
-| `ArrayList<Game> filterByMode(String mode)` | Games with that mode |
+| `ArrayList<Game> filterGames(String name, String mode)` | Games where `hasPlayer(name)` is true AND the mode matches. Blank name or `ALL_MODES` ("All") means no filter for that part |
 | `ArrayList<PlayerTotals> getTotals()` | Loops over history and adds a win/draw/loss to both players in each game |
 | `PlayerTotals getTotalsFor(String name)` | One player's totals (0 / 0 / 0 if they have no completed games). Used by the board's score bar |
 | `private PlayerTotals findTotals(ArrayList<PlayerTotals> list, String name)` | Finds a player's totals in the list (ignoring case), or adds a new one |
@@ -212,10 +210,12 @@ BEYOND CSC110: reading and writing files, `try/catch`, `Integer.parseInt`.
 | Class | Responsibility |
 |---|---|
 | `Main` | `main` method: loads with `GameFileStore`, then opens `MainWindow` |
-| `MainWindow` (extends `JFrame`) | Holds the `GameManager` and `GameFileStore`. Switches screens (`showStart`, `showBoard`, `showHistory`). `saveNow()` is called after every move, start, and forfeit |
-| `StartPanel` (extends `JPanel`) | Two name boxes, a mode choice, and a difficulty choice (Easy/Medium/Hard, shown only for Vs Computer) that picks one of the three Vs Computer modes. Start calls `startGame` and shows the error, or goes to the board |
+| `MainWindow` (extends `JFrame`) | Teal header with tabs Play / New Game / History. Holds the `GameManager` and `GameFileStore`. Switches screens (`showStart`, `showBoard`, `showHistory`). `saveNow()` is called after every move, start, and forfeit |
+| `StartPanel` (extends `JPanel`) | Two name boxes, a color choice per player (D11), a mode choice, and a difficulty choice (Easy/Medium/Hard, shown only for Vs Computer) that picks one of the three Vs Computer modes. Start calls `startGame` and shows the error, or goes to the board |
 | `BoardPanel` (extends `JPanel`) | 9 buttons (empty ones change color on mouse hover), a status line (`getStatusText()`), and a score bar with both players' W/D/L from `getTotalsFor(name)`. A click calls `makeMove(square)` and shows the error if there is one. New Game shows the "Are you sure?" pop-up when `hasGameInProgress()` is true, then calls `forfeitCurrentGame()` |
 | `HistoryPanel` (extends `JPanel`) | History list, player and mode filters, the selected game's moves, and the totals table |
+| `PieceColors` | The piece color names (incl. Rainbow) and the Color or rainbow gradient for each (D11). UI only |
+| `SquareButton` (extends `JButton`) | One board square. Draws its emoji piece itself in the player's color or a rainbow gradient |
 
 ## Where the rules live
 | Rule | Class.method |
@@ -230,7 +230,7 @@ BEYOND CSC110: reading and writing files, `try/catch`, `Integer.parseInt`.
 | Forfeit: player whose turn it is loses (the human vs Computer). A game with no moves is thrown away | `GameManager.forfeitCurrentGame`, `Game.forfeit` |
 | Only completed games go into history | `GameManager.makeMove`, `GameManager.forfeitCurrentGame` |
 | Each completed game counted once, for both players | `GameManager.getTotals` (calculated, never stored) |
-| Filter by player (ignoring case) or by mode | `GameManager.filterByPlayer`, `GameManager.filterByMode` |
+| Filter by player (ignoring case) and/or by mode | `GameManager.filterGames` |
 | Missing file → empty history. Broken line → skipped | `GameFileStore.load`, `GameFileStore.rebuildGame` |
 
 ## Save file format

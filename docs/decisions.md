@@ -56,3 +56,8 @@ Newest at the bottom. Template:
 **Decided:** Vs Computer has three difficulties. Easy picks a random square. Hard wins if it can, otherwise blocks the human's win, otherwise picks a random square. Medium plays like Hard half the time and randomly the other half. The difficulty is saved as part of the mode ("Vs Computer (Easy)", "Vs Computer (Medium)", "Vs Computer (Hard)"). "Computer" stays one player in the totals for all difficulties. Priority: Should.
 **Why:** Putting the difficulty in the mode means the mode filter and the save file work without a new field. Hard only needs loops and if/else, so I can explain it.
 **Other options:** A separate difficulty field (more code); an unbeatable computer (needs recursion, beyond CSC110); separate totals per difficulty (three fake players).
+
+## D11: Players can pick colors for their emoji pieces (Could)
+**Decided:** Keep the emoji pieces (❌ / ⭕). On the Start screen, each player picks a color for their piece from this list: Red, Blue, Cyan, Mint, Yellow, Green, Black, Silver, Grey, or Rainbow (a left-to-right rainbow gradient) (student's choice). The color is only used to draw the board. It isn't saved and it isn't a game rule, so it lives in the UI (`StartPanel`, `BoardPanel`). Priority: Could, built after F1 so there's a board to color.
+**Why:** Players asked to personalize their pieces. The board draws the emoji with the "Segoe UI Symbol" font, which draws them in one color, so the text color recolors them. If a computer can't draw the emoji, the board shows plain "X" / "O" letters instead.
+**Other options:** Bold letters instead of emoji (always recolorable, but loses the emoji look); saving the colors in `data/games.txt` (changes the save format for a small extra).
