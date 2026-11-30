@@ -46,7 +46,8 @@ public class SquareButton extends JButton {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
                 RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g2.setFont(PIECE_FONT);
+        // The piece is 55% as tall as the square, so it fits on both 3x3 and 8x8 boards.
+        g2.setFont(PIECE_FONT.deriveFont(getHeight() * 0.55f));
         FontMetrics metrics = g2.getFontMetrics();
         int width = metrics.stringWidth(piece);
         int x = (getWidth() - width) / 2;

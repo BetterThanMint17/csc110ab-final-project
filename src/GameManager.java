@@ -44,8 +44,8 @@ public class GameManager {
     }
 
     // Starts a new game if the names are OK. Whoever goes first plays X,
-    // and the first player switches every game. Returns "" or an error message.
-    public String startGame(String name1, String name2, String mode) {
+    // and the first player switches every game. size is 3 or 8. Returns "" or an error message.
+    public String startGame(String name1, String name2, String mode, int size) {
         String error = checkNames(name1, name2, mode);
         if (!error.isEmpty()) {
             return error;
@@ -56,9 +56,9 @@ public class GameManager {
             name2 = COMPUTER_NAME;
         }
         if (player1GoesFirstNext) {
-            currentGame = new Game(name1, name2, mode);
+            currentGame = new Game(name1, name2, mode, size);
         } else {
-            currentGame = new Game(name2, name1, mode);
+            currentGame = new Game(name2, name1, mode, size);
         }
         player1GoesFirstNext = !player1GoesFirstNext;
         playComputerIfItsTurn();

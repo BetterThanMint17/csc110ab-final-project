@@ -18,11 +18,12 @@ public class Game {
     private String result;
     private String winnerName;
 
-    public Game(String xName, String oName, String mode) {
+    // size is 3 (3x3 board) or 8 (8x8 board).
+    public Game(String xName, String oName, String mode, int size) {
         this.xName = xName;
         this.oName = oName;
         this.mode = mode;
-        this.board = new Board();
+        this.board = new Board(size);
         this.moves = new ArrayList<Integer>();
         this.result = IN_PROGRESS;
         this.winnerName = "";
@@ -48,7 +49,7 @@ public class Game {
         if (isOver()) {
             return "The game is over. Start a new game.";
         }
-        if (square < 0 || square > 8) {
+        if (square < 0 || square >= board.getSquareCount()) {
             return "That square doesn't exist.";
         }
         if (!board.isEmpty(square)) {
@@ -96,7 +97,8 @@ public class Game {
         return xName;
     }
 
-    // Every move in order, e.g. "1. Ana (X): square 4". X always plays moves 1, 3, 5...
+    // Every move in order, e.g. "1. Ana (X): row 2, column 2". X always plays moves 1, 3, 5...
+    // Rows and columns are counted from 1 so they read naturally.
     public ArrayList<String> getMoveDescriptions() {
         ArrayList<String> descriptions = new ArrayList<String>();
         for (int i = 0; i < moves.size(); i++) {
@@ -104,7 +106,10 @@ public class Game {
             if (i % 2 == 1) {
                 who = oName + " (O)";
             }
-            descriptions.add((i + 1) + ". " + who + ": square " + moves.get(i));
+            int square = moves.get(i);
+            int row = square / board.getSize() + 1;
+            int column = square % board.getSize() + 1;
+            descriptions.add((i + 1) + ". " + who + ": row " + row + ", column " + column);
         }
         return descriptions;
     }

@@ -11,7 +11,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
-// The screen before each game: player names, game mode, and each player's piece color.
+// The screen before each game: game mode, board size, player names, and each player's piece color.
 // Start asks GameManager to start the game; if the names are bad it shows the error instead.
 // BEYOND CSC110: "extends JPanel" is inheritance; this class IS a Swing panel.
 public class StartPanel extends JPanel {
@@ -25,6 +25,7 @@ public class StartPanel extends JPanel {
     private JTextField name2Field;
     // BEYOND CSC110: JComboBox<String> is a drop-down list of Strings (like ArrayList<String>).
     private JComboBox<String> modeBox;
+    private JComboBox<String> sizeBox;
     private JComboBox<String> color1Box;
     private JComboBox<String> color2Box;
     private JLabel errorLabel;
@@ -39,6 +40,7 @@ public class StartPanel extends JPanel {
         name1Field = new JTextField();
         name2Field = new JTextField();
         modeBox = new JComboBox<String>(new String[] {Game.TWO_PLAYERS, VS_COMPUTER_CHOICE});
+        sizeBox = new JComboBox<String>(new String[] {"3 x 3  (3 in a row wins)", "8 x 8  (5 in a row wins)"});
         color1Box = new JComboBox<String>(PieceColors.NAMES);
         color2Box = new JComboBox<String>(PieceColors.NAMES);
         color2Box.setSelectedIndex(1); // Player 2 starts as Blue so the pieces look different
@@ -46,6 +48,7 @@ public class StartPanel extends JPanel {
         modeBox.addActionListener(e -> modeChanged());
 
         addRow("Game mode", modeBox);
+        addRow("Board size", sizeBox);
         addRow("Player 1 name", name1Field);
         addRow("Player 1 color", color1Box);
         addRow("Player 2 name", name2Field);
@@ -100,7 +103,12 @@ public class StartPanel extends JPanel {
         if (isVsComputer()) {
             mode = Game.VS_COMPUTER_EASY;
         }
-        String error = window.getManager().startGame(name1Field.getText(), name2Field.getText(), mode);
+        int size = 3;
+        if (sizeBox.getSelectedIndex() == 1) {
+            size = 8;
+        }
+        String error = window.getManager().startGame(
+                name1Field.getText(), name2Field.getText(), mode, size);
         if (!error.isEmpty()) {
             errorLabel.setText(error);
             return;

@@ -21,10 +21,10 @@ public class GameManagerTest {
     @Test
     void firstPlayerSwitchesEachNewGame() {
         GameManager manager = new GameManager();
-        manager.startGame("Ana", "Ben", Game.TWO_PLAYERS);
+        manager.startGame("Ana", "Ben", Game.TWO_PLAYERS, 3);
         assertEquals("Ana", manager.getCurrentGame().getXName());
 
-        manager.startGame("Ana", "Ben", Game.TWO_PLAYERS);
+        manager.startGame("Ana", "Ben", Game.TWO_PLAYERS, 3);
         assertEquals("Ben", manager.getCurrentGame().getXName());
     }
 
@@ -40,9 +40,9 @@ public class GameManagerTest {
     @Test
     void filterMatchesPlayerIgnoringCaseAndMode() {
         GameManager manager = new GameManager();
-        manager.startGame("Ana", "Ben", Game.TWO_PLAYERS);
+        manager.startGame("Ana", "Ben", Game.TWO_PLAYERS, 3);
         playTopRowWin(manager);
-        manager.startGame("Cleo", "Dee", Game.TWO_PLAYERS);
+        manager.startGame("Cleo", "Dee", Game.TWO_PLAYERS, 3);
         playTopRowWin(manager);
 
         assertEquals(1, manager.filterGames(" ANA ", GameManager.ALL_MODES).size());
@@ -53,9 +53,9 @@ public class GameManagerTest {
     @Test
     void totalsCountEachGameOnceForBothPlayers() {
         GameManager manager = new GameManager();
-        manager.startGame("Ana", "Ben", Game.TWO_PLAYERS); // Ana is X and wins
+        manager.startGame("Ana", "Ben", Game.TWO_PLAYERS, 3); // Ana is X and wins
         playTopRowWin(manager);
-        manager.startGame("Ana", "Ben", Game.TWO_PLAYERS); // Ben is X and wins
+        manager.startGame("Ana", "Ben", Game.TWO_PLAYERS, 3); // Ben is X and wins
         playTopRowWin(manager);
 
         PlayerTotals ana = manager.getTotals().get(0);
@@ -68,7 +68,7 @@ public class GameManagerTest {
     @Test
     void computerAnswersWithALegalMove() {
         GameManager manager = new GameManager();
-        manager.startGame("Ana", "", Game.VS_COMPUTER_EASY); // Ana goes first
+        manager.startGame("Ana", "", Game.VS_COMPUTER_EASY, 3); // Ana goes first
         manager.makeMove(4);
 
         Game game = manager.getCurrentGame();

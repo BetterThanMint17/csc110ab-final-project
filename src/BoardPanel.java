@@ -8,7 +8,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-// The Play screen: status line, who's playing, the 3x3 grid of squares, and a New Game button.
+// The Play screen: status line, who's playing, the grid of squares (3x3 or 8x8), and a New Game button.
 // It draws the current Game in each player's chosen color and passes clicks to GameManager.
 // BEYOND CSC110: "extends JPanel" is inheritance; this class IS a Swing panel with extra parts.
 public class BoardPanel extends JPanel {
@@ -20,6 +20,7 @@ public class BoardPanel extends JPanel {
     private static final String O_EMOJI = "⭕";
 
     private MainWindow window;
+    private JPanel grid;
     private SquareButton[] squareButtons;
     private JLabel statusLabel;
     private JLabel matchupLabel;
@@ -54,17 +55,25 @@ public class BoardPanel extends JPanel {
     }
 
     private JPanel makeGrid() {
-        JPanel grid = new JPanel(new GridLayout(3, 3, 6, 6));
+        grid = new JPanel();
         grid.setBackground(BACKGROUND);
-        squareButtons = new SquareButton[9];
-        for (int i = 0; i < 9; i++) {
+        buildSquares(3);
+        return grid;
+    }
+
+    // Throws away the old squares and makes size x size new ones (9 for 3x3, 64 for 8x8).
+    private void buildSquares(int size) {
+        grid.removeAll();
+        grid.setLayout(new GridLayout(size, size, 4, 4));
+        squareButtons = new SquareButton[size * size];
+        for (int i = 0; i < squareButtons.length; i++) {
             squareButtons[i] = new SquareButton();
             int square = i;
             // BEYOND CSC110: a lambda; "when this square is clicked, run squareClicked(square)".
             squareButtons[i].addActionListener(e -> squareClicked(square));
             grid.add(squareButtons[i]);
         }
-        return grid;
+        grid.revalidate(); // BEYOND CSC110: tells Swing to lay out the new squares
     }
 
     private JPanel makeBottom() {
@@ -86,6 +95,10 @@ public class BoardPanel extends JPanel {
     // so we check who X is to give each piece its owner's color.
     public void showGame(String player1Name, String player1Color, String player2Color) {
         Game game = window.getManager().getCurrentGame();
+        int squareCount = game.getBoard().getSquareCount();
+        if (squareCount != squareButtons.length) {
+            buildSquares(game.getBoard().getSize());
+        }
         if (game.getXName().equals(player1Name)) {
             xColorName = player1Color;
             oColorName = player2Color;
@@ -111,7 +124,7 @@ public class BoardPanel extends JPanel {
     private void refresh() {
         Game game = window.getManager().getCurrentGame();
         Board board = game.getBoard();
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < squareButtons.length; i++) {
             String mark = board.getMark(i);
             if (mark.equals("X")) {
                 squareButtons[i].showPiece(X_EMOJI, "X", xColorName);
@@ -123,6 +136,7 @@ public class BoardPanel extends JPanel {
         }
         statusLabel.setText(game.getStatusText());
         matchupLabel.setText(game.getXName() + " (X, " + xColorName + ")  vs  "
-                + game.getOName() + " (O, " + oColorName + ")  -  " + game.getMode());
+                + game.getOName() + " (O, " + oColorName + ")  -  " + game.getMode()
+                + "  -  " + board.getWinLength() + " in a row wins");
     }
 }

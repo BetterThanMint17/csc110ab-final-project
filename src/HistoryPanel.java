@@ -21,7 +21,7 @@ import javax.swing.table.DefaultTableModel;
 // BEYOND CSC110: "extends JPanel" is inheritance; this class IS a Swing panel.
 public class HistoryPanel extends JPanel {
     private static final Color BACKGROUND = new Color(0xf4f6f8);
-    private static final String[] GAME_COLUMNS = {"#", "X player", "O player", "Mode", "Result", "Winner"};
+    private static final String[] GAME_COLUMNS = {"#", "X player", "O player", "Mode", "Board", "Result", "Winner"};
     private static final String[] TOTAL_COLUMNS = {"Player", "W", "D", "L"};
 
     private MainWindow window;
@@ -116,8 +116,9 @@ public class HistoryPanel extends JPanel {
         gamesTable.setRowCount(0);
         for (int i = 0; i < shownGames.size(); i++) {
             Game game = shownGames.get(i);
+            int size = game.getBoard().getSize();
             gamesTable.addRow(new Object[] {i + 1, game.getXName(), game.getOName(),
-                game.getMode(), game.getResult(), game.getWinnerName()});
+                game.getMode(), size + "x" + size, game.getResult(), game.getWinnerName()});
         }
         totalsTable.setRowCount(0);
         for (PlayerTotals totals : manager.getTotals()) {
