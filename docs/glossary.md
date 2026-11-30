@@ -17,3 +17,9 @@ _Avoid_: quit, abandon, resign.
 
 **Completed game**: A game that ended in a win, draw, or forfeit. Only completed games go in the history and count in totals.
 _Avoid_: finished game, past game.
+
+**Square**: One of the 9 spots on the board, numbered 0–8 from the top-left, left to right. A move is a square number.
+_Avoid_: cell, spot, tile.
+
+**Mark**: What a player puts on a square: "X" (the player who goes first) or "O".
+_Avoid_: piece, symbol, token.

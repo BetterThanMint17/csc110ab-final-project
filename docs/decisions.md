@@ -32,3 +32,22 @@ Newest at the bottom. Template:
 **Decided:** In Vs Computer mode the computer is a normal player named "Computer", with its own totals and history filter. Humans can't use that name.
 **Why:** Every game always has two players, so the code stays simpler, and "how often does the computer beat me?" is a fun stat.
 **Other options:** Not tracking the computer at all.
+
+## D6: The board is a 1D array of 9 squares
+**Decided:** `Board` stores `String[9]`, with squares numbered 0–8 (left to right, top to bottom). A move is just a square number.
+**Why:** Uses arrays I already know, and a move history saves as a short list like "0,4,8".
+**Other options:** A 2D array `String[3][3]` (closer to how the board looks, but harder to save and not covered in class yet).
+
+## D7: One `Game` class for current and past games, rebuilt from moves on load
+**Decided:** The same `Game` class holds the game being played and every completed game. The save file stores only the move list, and loading replays the moves to rebuild the board and result.
+**Why:** One less class, past games can show their moves for free, and replaying catches broken save lines.
+**Other options:** A separate `GameRecord` class for finished games; saving the board squares directly.
+
+## D8: Computer moves right after loading if it's its turn
+**Decided:** If the app reopens on the computer's turn (for example, it closed right after the human moved), the computer moves immediately.
+**Why:** Same rule as "the computer moves right away when it goes first", so it's one method, `GameManager.playComputerIfItsTurn()`.
+**Other options:** Waiting for the human to click (the board would look stuck).
+
+## D9: Names can't contain "|"
+**Decided:** `GameManager.checkNames` rejects names with the `|` character.
+**Why:** `|` separates fields in the save file, so a name containing it would break that line.

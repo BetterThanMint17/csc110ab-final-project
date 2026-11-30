@@ -25,3 +25,13 @@ You'll use these in your write-up and slides. Template:
   - A plan has to decide rules the assignment leaves open, like who goes first and what quitting means.
   - A Git tag is a snapshot of my work on the due date.
 - **Next:** Pick a theme, then `/class-design` and `/ui-prototype` (due Mon Nov 30).
+
+## 2026-11-30: Class design and UI prototype
+- **Goal:** Finish the class design and build a clickable HTML prototype for the Nov 30 deliverable.
+- **What I asked for:** A prototype of the whole app: board, new game screen and history.
+- **How I steered / corrected Claude:**
+  - Claude recommended plain X / O pieces. I chose emoji pieces (❌ / ⭕) as my theme instead.
+  - I chose to open the app on the board when a game is unfinished, and to show errors as a red line instead of pop-ups.
+  - I decided to push my work now and finish the prototype write-up (`04-ui-prototype.md`, screenshots) later.
+- **What I learned:** A prototype is a cheap rough draft for finding problems before writing Java. A deliverable is turned in by pushing to GitHub and tagging it, not by emailing it.
+- **Next:** Click through the prototype using my test checklist, write my findings in `docs/04-ui-prototype.md`, add screenshots, then `/build-feature`.
