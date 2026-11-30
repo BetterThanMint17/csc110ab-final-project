@@ -6,62 +6,114 @@
 <title>Tic-Tac-Toe Prototype</title>
 <!-- Throwaway HTML prototype. The real app is Java Swing. Data lives in memory only. -->
 <style>
-  body { background: #c9ced6; font-family: "Segoe UI", Arial, sans-serif; margin: 0; padding: 24px 16px; }
-  .window { max-width: 760px; margin: 0 auto; background: #f0f0f0; border: 1px solid #888;
-            box-shadow: 0 4px 16px rgba(0,0,0,.25); }
-  .titlebar { background: #2b5797; color: #fff; padding: 6px 10px; font-size: 14px; display: flex; justify-content: space-between; }
-  .tabs { display: flex; border-bottom: 1px solid #999; padding: 6px 8px 0; gap: 2px; }
-  .tab { padding: 6px 14px; border: 1px solid #999; border-bottom: none; background: #ddd; cursor: pointer; font-size: 14px; }
-  .tab.active { background: #f0f0f0; position: relative; top: 1px; font-weight: 600; }
-  .screen { display: none; padding: 16px; min-height: 360px; }
+  /* Style: "clean modern". Every color is defined once here, so the Swing app can copy the same values. */
+  :root {
+    --accent: #0d9488;  --accent-dark: #0f766e;  --hover: #e6f6f4;  --selected: #ccfbf1;
+    --bg: #f4f6f8;  --card: #ffffff;  --line: #d8dee4;  --text: #1f2933;  --muted: #64748b;
+    --error: #dc2626;  --win: #fef3c7;
+    --sq: clamp(80px, min(19vh, 26vw), 160px);
+  }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--text); font-family: "Segoe UI", Arial, sans-serif; margin: 0; }
+  .window { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* Header bar: app name on the left, screens (tabs) on the right */
+  .header { background: var(--accent); color: #fff; display: flex; align-items: center;
+            justify-content: space-between; flex-wrap: wrap; padding: 0 20px; }
+  .title { font-size: 18px; font-weight: 800; letter-spacing: 2px; padding: 14px 0; }
+  .tabs { display: flex; gap: 4px; }
+  .tab { padding: 14px 16px; cursor: pointer; font-size: 15px; font-weight: 600;
+         color: rgba(255,255,255,.75); border-bottom: 3px solid transparent; }
+  .tab:hover { color: #fff; }
+  .tab.active { color: #fff; border-bottom-color: #fff; }
+
+  /* Screens */
+  .screen { display: none; padding: 28px 16px; flex: 1; }
   .screen.active { display: block; }
-  .error { color: #c00; min-height: 20px; margin: 8px 0; font-weight: 600; }
-  .status { font-size: 20px; font-weight: 600; margin-bottom: 10px; }
-  .grid { display: grid; grid-template-columns: repeat(3, 90px); gap: 4px; margin-bottom: 8px; }
-  .sq { width: 90px; height: 90px; font-size: 44px; background: #fff; border: 1px solid #888; cursor: pointer; }
-  .sq.win { background: #fff3a8; }
-  .sq .num { font-size: 11px; color: #aaa; }
-  button { font-size: 14px; padding: 5px 12px; cursor: pointer; }
-  label { display: block; margin: 10px 0 4px; }
-  input[type=text], select { font-size: 14px; padding: 4px; width: 220px; }
-  input:disabled { background: #e4e4e4; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; background: #fff; }
-  th, td { border: 1px solid #aaa; padding: 4px 6px; text-align: left; }
-  th { background: #e2e2e2; }
-  tr.row { cursor: pointer; } tr.row:hover { background: #eef4ff; } tr.sel { background: #cfe0ff; }
-  .cols { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
-  .cols > div { flex: 1; min-width: 220px; }
-  .box { background: #fff; border: 1px solid #aaa; min-height: 120px; padding: 6px; font-size: 13px; }
-  .footer { border-top: 1px solid #999; padding: 4px 10px; font-size: 12px; color: #444; display: flex; justify-content: space-between; align-items: center; }
-  .filters { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin-bottom: 8px; }
-  .filters label { margin: 0 0 2px; }
+  #board.active, #start.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 20px 24px; }
+  .form { width: 100%; max-width: 380px; box-sizing: border-box; }
+  .form h2 { margin: 0 0 8px; }
+  .hint { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+  .error { color: var(--error); min-height: 20px; margin: 10px 0; font-weight: 600; text-align: center; }
+
+  /* Board screen */
+  .status { font-size: 28px; font-weight: 700; margin-bottom: 4px; text-align: center; }
+  .matchup { font-size: 15px; color: var(--muted); margin-bottom: 12px; text-align: center; }
+  .scorebar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
+  .chip { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; font-size: 14px; }
+  .chip b { margin-right: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(3, var(--sq)); gap: 6px; margin-bottom: 8px; }
+  .sq { width: var(--sq); height: var(--sq); font-size: calc(var(--sq) * 0.5); padding: 0;
+        background: var(--card); border: 1px solid var(--line); border-radius: 4px; cursor: default; }
+  .sq.empty { cursor: pointer; }
+  .sq.empty:hover { background: var(--hover); border-color: var(--accent); }
+  .sq.win { background: var(--win); }
+  .sq .num { font-size: 12px; color: #cbd5e1; }
+
+  /* Buttons and inputs */
+  button { font-family: inherit; font-size: 15px; font-weight: 600; padding: 10px 20px; cursor: pointer;
+           background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: 4px; }
+  button:hover { background: var(--accent-dark); }
+  button.secondary { background: var(--card); color: var(--accent); }
+  button.secondary:hover { background: var(--hover); }
+  label { display: block; margin: 14px 0 4px; font-weight: 600; font-size: 14px; }
+  input[type=text], select { font-family: inherit; font-size: 15px; padding: 8px; width: 100%; box-sizing: border-box;
+                             border: 1px solid var(--line); border-radius: 4px; background: var(--card); }
+  input[type=text]:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  input:disabled { background: #eef1f4; color: var(--muted); }
+  #startBtn { width: 100%; margin-top: 16px; }
+
+  /* History screen */
+  .filters { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin-bottom: 12px; }
+  .filters label { margin: 0 0 4px; }
+  .filters input[type=text], .filters select { width: 220px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--card); }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+  th { background: #f1f5f9; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  tr.row { cursor: pointer; } tr.row:hover { background: var(--hover); } tr.sel { background: var(--selected); }
+  .cols { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
+  .cols > div { flex: 1; min-width: 240px; }
+  .cols h3 { margin: 0 0 10px; font-size: 15px; }
+  .box { min-height: 120px; font-size: 14px; line-height: 1.6; }
   .scroll { overflow-x: auto; }
+
+  .footer { background: var(--card); border-top: 1px solid var(--line); padding: 8px 20px; font-size: 13px;
+            color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .footer button { padding: 6px 14px; font-size: 13px; }
 </style>
 </head>
 <body>
 <div class="window">
-  <div class="titlebar"><span>Tic-Tac-Toe</span><span>_ □ ✕</span></div>
-  <div class="tabs">
-    <div class="tab" data-screen="board">Play</div>
-    <div class="tab" data-screen="start">New Game</div>
-    <div class="tab" data-screen="history">History</div>
+  <div class="header">
+    <div class="title">TIC-TAC-TOE</div>
+    <div class="tabs">
+      <div class="tab" data-screen="board">Play</div>
+      <div class="tab" data-screen="start">New Game</div>
+      <div class="tab" data-screen="history">History</div>
+    </div>
   </div>
 
   <!-- StartPanel -->
-  <div class="screen" id="start">
-    <h3>Start a new game</h3>
+  <div class="screen" id="start"><div class="form card">
+    <h2>Start a new game</h2>
     <label>Mode</label>
     <select id="mode"><option>Two Players</option><option>Vs Computer</option></select>
+    <div id="diffRow"><label>Computer difficulty</label>
+      <select id="difficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select>
+      <p class="hint" id="diffNote"></p></div>
     <label>Player 1 name</label><input type="text" id="name1">
     <label>Player 2 name</label><input type="text" id="name2">
-    <p style="font-size:13px;color:#555" id="firstNote"></p>
+    <p class="hint" id="firstNote"></p>
     <button id="startBtn">Start</button>
     <div class="error" id="startError"></div>
-  </div>
+  </div></div>
 
   <!-- BoardPanel -->
   <div class="screen" id="board">
     <div class="status" id="status"></div>
+    <div class="matchup" id="matchup"></div>
+    <div class="scorebar" id="scorebar"></div>
     <div class="grid" id="grid"></div>
     <div class="error" id="boardError"></div>
     <button id="newGameBtn">New Game</button>
@@ -72,20 +124,21 @@
     <div class="filters">
       <div><label>Filter by player</label><input type="text" id="fPlayer" placeholder="e.g. Ana"></div>
       <div><label>Filter by mode</label>
-        <select id="fMode"><option>All</option><option>Two Players</option><option>Vs Computer</option></select></div>
-      <button id="clearFilters">Show all</button>
+        <select id="fMode"><option>All</option><option>Two Players</option><option>Vs Computer (Easy)</option>
+          <option>Vs Computer (Medium)</option><option>Vs Computer (Hard)</option></select></div>
+      <button id="clearFilters" class="secondary">Show all</button>
     </div>
-    <div class="scroll"><table><thead><tr><th>#</th><th>X player</th><th>O player</th><th>Mode</th><th>Result</th><th>Winner</th></tr></thead>
+    <div class="scroll card" style="padding:0"><table><thead><tr><th>#</th><th>X player</th><th>O player</th><th>Mode</th><th>Result</th><th>Winner</th></tr></thead>
       <tbody id="histBody"></tbody></table></div>
     <div class="cols">
-      <div><b>Moves of selected game</b><div class="box" id="movesBox">Click a game above.</div></div>
-      <div><b>Player totals</b>
+      <div class="card"><h3>Moves of selected game</h3><div class="box" id="movesBox">Click a game above.</div></div>
+      <div class="card"><h3>Player totals</h3>
         <table><thead><tr><th>Player</th><th>W</th><th>D</th><th>L</th></tr></thead><tbody id="totBody"></tbody></table></div>
     </div>
   </div>
 
   <div class="footer"><span id="saveNote">Saved to data/games.txt (not really, it's a prototype)</span>
-    <button id="reopenBtn">Close &amp; reopen app</button></div>
+    <button id="reopenBtn" class="secondary">Close &amp; reopen app</button></div>
 </div>
 
 <script>
@@ -96,12 +149,12 @@ const COMPUTER = "Computer";
 // ---- fake data (same as data/games.txt would hold) ----
 let history = [
   { x: "Ana", o: "Ben", mode: "Two Players", result: "win", moves: [0,4,1,5,2] },
-  { x: "Computer", o: "Ana", mode: "Vs Computer", result: "draw", moves: [4,0,2,6,3,5,8,1,7] },
+  { x: "Computer", o: "Ana", mode: "Vs Computer (Hard)", result: "draw", moves: [4,0,2,6,3,5,8,1,7] },
   { x: "Ben", o: "Ana", mode: "Two Players", result: "forfeit", moves: [4,0] },
-  { x: "Ana", o: "Computer", mode: "Vs Computer", result: "win", moves: [4,0,8,3,5,6] },
+  { x: "Ana", o: "Computer", mode: "Vs Computer (Easy)", result: "win", moves: [4,0,8,3,5,6] },
   { x: "Cleo", o: "Ben", mode: "Two Players", result: "win", moves: [0,1,3,4,6] },
   { x: "Ben", o: "Cleo", mode: "Two Players", result: "draw", moves: [0,4,8,2,6,3,5,7,1] },
-  { x: "Dee", o: "Computer", mode: "Vs Computer", result: "forfeit", moves: [4,0,2,1] }
+  { x: "Dee", o: "Computer", mode: "Vs Computer (Medium)", result: "forfeit", moves: [4,0,2,1] }
 ];
 let current = { x: "Ana", o: "Ben", mode: "Two Players", result: "in progress", moves: [4,0,8] };
 let player1GoesFirstNext = true;
@@ -118,7 +171,7 @@ function winnerOf(g) {
   return "";
 }
 function loserOfForfeit(g) {
-  if (g.mode === "Vs Computer") return g.x === COMPUTER ? g.o : g.x;   // the human loses
+  if (isVsComputer(g.mode)) return g.x === COMPUTER ? g.o : g.x;      // the human loses
   return nameOf(g, markNow(g));                                         // player whose turn it is
 }
 function statusText(g) {
@@ -127,6 +180,7 @@ function statusText(g) {
   if (g.result === "forfeit") return loserOfForfeit(g) + " forfeited. " + winnerOf(g) + " wins!";
   const m = markNow(g); return nameOf(g, m) + "'s turn (" + PIECE[m] + ")";
 }
+function isVsComputer(mode) { return mode !== "Two Players"; }
 function inProgress() { return current && current.result === "in progress" && current.moves.length > 0; }
 
 function checkNames(n1, n2, mode) {
@@ -151,9 +205,33 @@ function makeMove(sq) {
 function computerTurn() {
   const g = current;
   if (!g || g.result !== "in progress" || nameOf(g, markNow(g)) !== COMPUTER) return;
-  const b = boardOf(g.moves), empty = [];
-  b.forEach((v, i) => { if (v === "") empty.push(i); });
-  setTimeout(() => { makeMove(empty[Math.floor(Math.random() * empty.length)]); saved(); drawBoard(); }, 400);
+  const sq = pickComputerSquare(g);
+  setTimeout(() => { makeMove(sq); saved(); drawBoard(); }, 400);
+}
+// Difficulty: Easy = random. Hard = win, else block, else random. Medium = Hard half the time.
+function pickComputerSquare(g) {
+  const b = boardOf(g.moves);
+  if (g.mode === "Vs Computer (Easy)") return pickRandomSquare(b);
+  if (g.mode === "Vs Computer (Medium)" && Math.random() < 0.5) return pickRandomSquare(b);
+  const me = markNow(g), you = me === "X" ? "O" : "X";
+  const win = findWinningSquare(b, me);
+  if (win !== -1) return win;
+  const block = findWinningSquare(b, you);
+  if (block !== -1) return block;
+  return pickRandomSquare(b);
+}
+function pickRandomSquare(b) {
+  const empty = []; b.forEach((v, i) => { if (v === "") empty.push(i); });
+  return empty[Math.floor(Math.random() * empty.length)];
+}
+// A line with 2 of `mark` and 1 empty square: returns that empty square, or -1 if none.
+function findWinningSquare(b, mark) {
+  for (const L of LINES) {
+    let count = 0, emptySq = -1;
+    for (const sq of L) { if (b[sq] === mark) count++; else if (b[sq] === "") emptySq = sq; }
+    if (count === 2 && emptySq !== -1) return emptySq;
+  }
+  return -1;
 }
 function forfeitOrDiscard() {
   if (inProgress()) {
@@ -173,6 +251,10 @@ function show(id) {
 }
 function drawStart() {
   const vs = document.getElementById("mode").value === "Vs Computer";
+  document.getElementById("diffRow").style.display = vs ? "block" : "none";
+  const notes = { Easy: "Picks a random square.", Medium: "Sometimes wins or blocks you, sometimes random.",
+                  Hard: "Wins if it can, otherwise blocks your win." };
+  document.getElementById("diffNote").textContent = notes[document.getElementById("difficulty").value];
   const n2 = document.getElementById("name2");
   n2.disabled = vs; if (vs) n2.value = COMPUTER; else if (n2.value === COMPUTER) n2.value = "";
   document.getElementById("firstNote").textContent =
@@ -180,11 +262,15 @@ function drawStart() {
 }
 function drawBoard() {
   const grid = document.getElementById("grid"); grid.innerHTML = "";
-  if (!current) { document.getElementById("status").textContent = "No game yet. Go to New Game."; return; }
+  const matchup = document.getElementById("matchup"), scorebar = document.getElementById("scorebar");
+  if (!current) { document.getElementById("status").textContent = "No game yet. Go to New Game.";
+                  matchup.textContent = ""; scorebar.innerHTML = ""; return; }
+  matchup.textContent = current.x + " " + PIECE.X + "  vs  " + current.o + " " + PIECE.O + "  ·  " + current.mode;
+  scorebar.innerHTML = scoreChip(current.x, "X") + scoreChip(current.o, "O");
   const b = boardOf(current.moves), line = winLine(b) || [];
   b.forEach((v, i) => {
     const btn = document.createElement("button");
-    btn.className = "sq" + (line.includes(i) ? " win" : "");
+    btn.className = "sq" + (line.includes(i) ? " win" : "") + (v === "" ? " empty" : "");
     btn.innerHTML = v ? PIECE[v] : "<span class='num'>" + i + "</span>";
     btn.onclick = () => {
       const err = makeMove(i);
@@ -218,7 +304,8 @@ function drawHistory() {
   } else mb.textContent = "Click a game above.";
   drawTotals();
 }
-function drawTotals() {
+// Mirrors GameManager.getTotals(): built fresh from history every time.
+function computeTotals() {
   const t = {};
   const add = (n, k) => { const key = n.toLowerCase(); t[key] = t[key] || { name: n, W: 0, D: 0, L: 0 }; t[key][k]++; };
   history.forEach(g => {
@@ -226,7 +313,15 @@ function drawTotals() {
     if (w === "") { add(g.x, "D"); add(g.o, "D"); }
     else { add(w, "W"); add(w === g.x ? g.o : g.x, "L"); }
   });
-  const rows = Object.values(t).sort((a, b) => b.W - a.W);
+  return t;
+}
+// Mirrors GameManager.getTotalsFor(name): a new player shows 0 / 0 / 0.
+function scoreChip(name, mark) {
+  const r = computeTotals()[name.toLowerCase()] || { W: 0, D: 0, L: 0 };
+  return `<span class="chip">${PIECE[mark]} <b>${name}</b>${r.W} W · ${r.D} D · ${r.L} L</span>`;
+}
+function drawTotals() {
+  const rows = Object.values(computeTotals()).sort((a, b) => b.W - a.W);
   document.getElementById("totBody").innerHTML =
     rows.map(r => `<tr><td>${r.name}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td></tr>`).join("");
 }
@@ -238,9 +333,11 @@ function saved() {
 // ---- wiring ----
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => show(t.dataset.screen));
 document.getElementById("mode").onchange = drawStart;
+document.getElementById("difficulty").onchange = drawStart;
 document.getElementById("startBtn").onclick = () => {
   const n1 = document.getElementById("name1").value.trim(), n2 = document.getElementById("name2").value.trim();
-  const mode = document.getElementById("mode").value;
+  let mode = document.getElementById("mode").value;
+  if (mode === "Vs Computer") mode = "Vs Computer (" + document.getElementById("difficulty").value + ")";
   const err = checkNames(n1, n2, mode);
   document.getElementById("startError").textContent = err;
   if (err) return;

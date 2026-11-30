@@ -43,7 +43,10 @@ Tic-tac-toe (Arcade Game). Due Mon Nov 30. Final submission + demo Wed Dec 9.
 - [ ] F9 Save and reopen: history + unfinished game (board, turn, names, mode, who starts next)
 - [ ] Sample data file in `data/` so the instructor can test right away
 ### Should (makes it good)
-- [ ] Theme: custom pieces/colors instead of plain X and O (theme decided by the prototype)
+- [ ] F10 Computer difficulty: Easy (random), Medium (smart half the time), Hard (win, else block, else random). Saved as part of the mode (D10)
+- [ ] Theme: emoji pieces (❌ / ⭕) and a "clean modern" look: light background, white squares, teal accent header and buttons. Colors are listed at the top of the prototype CSS
+- [ ] Hover color on empty squares
+- [ ] Score bar on the board: both players' W/D/L during a game (`GameManager.getTotalsFor`)
 - [ ] Winning line highlighted on the board
 - [ ] Leaderboard: totals sorted by wins
 ### Could (stretch, only if every Must works by Dec 7)
@@ -86,3 +89,5 @@ Tic-tac-toe (Arcade Game). Due Mon Nov 30. Final submission + demo Wed Dec 9.
 | 13 | Make 3 moves, close the app, reopen | Same board, same names, same player's turn | ☐ |
 | 14 | Reopen the app | All past games and totals are still there | ☐ |
 | 15 | Run on a fresh download with the sample data | History and totals show right away | ☐ |
+| 16 | Vs Computer (Hard): get two in a row and leave the third square open | Computer blocks that square | ☐ |
+| 17 | Play Vs Computer (Medium), then filter history by "Vs Computer (Medium)" | That game shows with its difficulty in the mode | ☐ |

@@ -35,3 +35,17 @@ You'll use these in your write-up and slides. Template:
   - I decided to push my work now and finish the prototype write-up (`04-ui-prototype.md`, screenshots) later.
 - **What I learned:** A prototype is a cheap rough draft for finding problems before writing Java. A deliverable is turned in by pushing to GitHub and tagging it, not by emailing it.
 - **Next:** Click through the prototype using my test checklist, write my findings in `docs/04-ui-prototype.md`, add screenshots, then `/build-feature`.
+
+## 2026-11-30: Computer difficulty, full-window layout, and style
+- **Goal:** Improve the prototype before finishing the Nov 30 write-up.
+- **What I asked for:** A difficulty option for the computer, a prototype that fills the whole screen instead of a small website-style box, and more style.
+- **How I steered / corrected Claude:**
+  - Adding difficulty was my idea. Claude recommended only Easy + Hard. I chose Easy + Medium + Hard.
+  - I agreed with Claude's ideas to make difficulty a Should feature and save it as part of the mode ("Vs Computer (Hard)").
+  - I chose a "clean modern" style with a teal accent, plus hover colors on empty squares and a score bar on the board.
+  - I asked Claude what it meant that my prototype write-up was "empty".
+- **What I learned:**
+  - The clickable prototype and the write-up (`04-ui-prototype.md`) are two separate parts of the deliverable.
+  - The prototype's style has to be something I can really build in Swing (colors, fonts, borders: yes; glows and animations: hard).
+  - Hard mode only needs loops and if/else: win if you can, otherwise block, otherwise pick a random square.
+- **Next:** Click through the new prototype, take screenshots, and fill in `docs/04-ui-prototype.md`.

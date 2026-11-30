@@ -51,3 +51,8 @@ Newest at the bottom. Template:
 ## D9: Names can't contain "|"
 **Decided:** `GameManager.checkNames` rejects names with the `|` character.
 **Why:** `|` separates fields in the save file, so a name containing it would break that line.
+
+## D10: Computer difficulty is part of the mode
+**Decided:** Vs Computer has three difficulties. Easy picks a random square. Hard wins if it can, otherwise blocks the human's win, otherwise picks a random square. Medium plays like Hard half the time and randomly the other half. The difficulty is saved as part of the mode ("Vs Computer (Easy)", "Vs Computer (Medium)", "Vs Computer (Hard)"). "Computer" stays one player in the totals for all difficulties. Priority: Should.
+**Why:** Putting the difficulty in the mode means the mode filter and the save file work without a new field. Hard only needs loops and if/else, so I can explain it.
+**Other options:** A separate difficulty field (more code); an unbeatable computer (needs recursion, beyond CSC110); separate totals per difficulty (three fake players).
