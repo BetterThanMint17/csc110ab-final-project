@@ -33,7 +33,33 @@ public class SquareButton extends JButton {
             this.piece = letter; // this computer's font can't draw the emoji
         }
         this.colorName = colorName;
+        setText(""); // clears a block countdown from the last redraw
         repaint();
+    }
+
+    // A hinted square turns light teal until the board is redrawn.
+    public void setHighlighted(boolean highlighted) {
+        if (highlighted) {
+            setBackground(new Color(0xccfbf1));
+        } else {
+            setBackground(Color.WHITE);
+            setToolTipText(null);
+        }
+    }
+
+    // A locked square (erased last turn) is grey until the next piece is placed.
+    public void showLocked() {
+        setBackground(new Color(0xe2e8f0));
+        setToolTipText("Just erased: locked for this turn");
+    }
+
+    // A blocked square is dark grey and shows how many moves the block has left.
+    public void showBlocked(int movesLeft) {
+        setBackground(new Color(0x94a3b8));
+        setForeground(Color.WHITE);
+        setFont(new Font("Segoe UI", Font.BOLD, 20));
+        setText("" + movesLeft);
+        setToolTipText("Blocked for " + movesLeft + " more move(s)");
     }
 
     // BEYOND CSC110: Swing calls paintComponent whenever the button needs to be drawn.

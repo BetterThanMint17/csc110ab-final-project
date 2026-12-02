@@ -66,10 +66,62 @@ public class GameManagerTest {
     }
 
     @Test
+    void hintTakesTheWinningSquareFirst() {
+        GameManager manager = new GameManager();
+        manager.startGame("Ana", "Ben", Game.TWO_PLAYERS, 3);
+        manager.makeMove(0); // X
+        manager.makeMove(3); // O
+        manager.makeMove(1); // X: 0 and 1, so 2 wins (O could also win at 5)
+        manager.makeMove(4); // O
+        assertEquals(2, manager.getHintSquare());
+    }
+
+    @Test
+    void hintBlocksTheOpponentsWin() {
+        GameManager manager = new GameManager();
+        manager.startGame("Ana", "Ben", Game.TWO_PLAYERS, 3);
+        manager.makeMove(0); // X
+        manager.makeMove(3); // O
+        manager.makeMove(8); // X
+        manager.makeMove(4); // O: 3 and 4, so O wins at 5 unless X blocks
+        assertEquals(5, manager.getHintSquare());
+    }
+
+    @Test
+    void hintStartsInTheCenterOfAnEmptyBoard() {
+        GameManager manager = new GameManager();
+        manager.startGame("Ana", "Ben", Game.TWO_PLAYERS, 3);
+        assertEquals(4, manager.getHintSquare());
+    }
+
+    @Test
+    void hintSkipsTheLockedSquare() {
+        GameManager manager = new GameManager();
+        manager.startGame("Ana", "Ben", Game.TWO_PLAYERS, 3);
+        manager.makeMove(0);    // X
+        manager.makeMove(4);    // O
+        manager.eraseSquare(4); // X erases the center, so it's locked for O
+        assertNotEquals(4, manager.getHintSquare()); // without the lock, the hint would be 4
+    }
+
+    @Test
+    void hardComputerBlocksYourWin() {
+        GameManager manager = new GameManager();
+        manager.startGame("Ana", "", Game.VS_COMPUTER_HARD, 3); // Ana goes first
+        manager.makeMove(0); // Ana
+        manager.playComputerIfItsTurn(); // Hard answers in the center (square 4)
+        manager.makeMove(1); // Ana now threatens the top row at square 2
+        manager.playComputerIfItsTurn();
+        assertEquals("O", manager.getCurrentGame().getBoard().getMark(2));
+    }
+
+    @Test
     void computerAnswersWithALegalMove() {
         GameManager manager = new GameManager();
         manager.startGame("Ana", "", Game.VS_COMPUTER_EASY, 3); // Ana goes first
         manager.makeMove(4);
+        assertTrue(manager.isComputersTurn()); // the computer waits for the screen's pause
+        manager.playComputerIfItsTurn();
 
         Game game = manager.getCurrentGame();
         assertEquals(2, game.getMoves().size());

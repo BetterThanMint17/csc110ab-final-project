@@ -71,3 +71,32 @@ You'll use these in your write-up and slides. Template:
   - The HTML prototype and the Java app are separate. The Java app is built one feature at a time.
   - A Git tag like `plan-design-prototype` is a fixed snapshot, so it doesn't show newer work.
 - **Next:** Try the 8×8 board on a branch. Still to do: F4 "Are you sure?", F9 saving, F10 difficulty.
+
+## 2026-12-02: Chaos difficulty, Blocking, Rules tab, modern look, turn banner
+- **Goal:** Add gimmick features and make the app feel like a modern game.
+- **What I asked for:** A Block move that holds empty squares for 3 turns, a sneaky "cheating" CPU
+  difficulty, a Rules tab, a less 2000s-looking UI, a window that fits the screen, and a banner
+  that shows whose turn it is with a short pause between turns.
+- **How I steered / corrected Claude:**
+  - Claude suggested Chaos should show a message like "CPU stole your square!". I said no: it has
+    to be subtle, with no message. I set the odds: 1 in 4, at most 5 cheats on 3x3 and 8 on 8x8.
+  - I chose the Block rules: it doesn't use your turn, lasts 3 moves total, the opponent gets the
+    first chance at the square when it runs out, and blocks can overlap.
+  - Claude built Chaos first and waited on Blocking. I pointed out Blocking was missing and asked for it.
+  - Claude built blocks as 2 squares picked together. I changed it so players can use their
+    blocks one square at a time.
+  - I asked that the CPU not place on the square it just cheated on, so a cheat can't set up an
+    instant win and I get a chance to react.
+  - I asked for a Rules tab that leaves Chaos out, so it stays a surprise.
+  - I said the UI looked like the 2000s (boxy dropdowns, gradient arrow, plain title) and asked
+    for a modern look with a tiny X and O in the title. I kept the teal colors.
+  - I noticed the Start Game button was cut off when the app opened and asked for the UI to fit the screen.
+  - I asked for a turn banner and a pause so the game doesn't feel rushed, and for the banner to
+    use each player's chosen color.
+- **What I learned:**
+  - Making blocking free and lasting an odd number of moves (3) means it always runs out on the
+    opponent's turn, so the "first chance" rule comes for free.
+  - Swing's default look is "Metal". Restyling it without libraries means writing our own drawing code.
+  - To pause before the computer moves, the screen (with a Swing Timer) has to decide when the
+    computer plays, not the model.
+- **Next:** F9 saving, the final write-up and concept map, and demo prep. The final is due Dec 9.

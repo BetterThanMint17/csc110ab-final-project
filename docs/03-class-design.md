@@ -74,7 +74,7 @@ classDiagram
 ## Classes
 
 ### `Board` — model
-**Responsibility:** The 9 squares of one game. Squares are numbered 0–8, left to right, top to bottom:
+**Responsibility:** The squares of one game: 3x3 (3 in a row wins) or 8x8 (5 in a row wins) (D12). Squares are numbered left to right, top to bottom: `square = row * size + column`. On 3x3:
 ```
 0 | 1 | 2
 3 | 4 | 5
@@ -83,16 +83,21 @@ classDiagram
 
 | Fields (all private) | Type | Meaning |
 |---|---|---|
-| `squares` | `String[]` (length 9) | `""` = empty, otherwise `"X"` or `"O"` |
+| `size` | `int` | 3 or 8 |
+| `winLength` | `int` | 3 on a 3x3 board, 5 on 8x8 |
+| `squares` | `String[]` (length size * size) | `""` = empty, otherwise `"X"` or `"O"` |
 
 | Method | Purpose |
 |---|---|
-| `Board()` constructor | All 9 squares start as `""` |
+| `Board(int size)` constructor | Sets `winLength`; all squares start as `""` |
 | `boolean isEmpty(int square)` | True if nobody has played there |
 | `void place(int square, String mark)` | Puts `"X"` or `"O"` on a square (Game checks it's legal first) |
 | `String getMark(int square)` | What's on a square (for drawing the board) |
-| `String findWinnerMark()` | `"X"`, `"O"`, or `""` if no 3 in a row. Checks 3 rows, 3 columns, 2 diagonals |
-| `private boolean sameMark(int a, int b, int c)` | True if three squares have the same non-empty mark |
+| `String findWinnerMark()` | `"X"`, `"O"`, or `""`. From every square, checks `winLength` in a row to the right, down, and both diagonals |
+| `private boolean lineFrom(row, col, rowStep, colStep)` | True if `winLength` squares in that direction hold the same non-empty mark |
+| `void clear(int square)` | Empties a square (to try a move and take it back) |
+| `int scoreSquare(int square, String mark)` | How well a square lines up with that mark's pieces (for Hint and Hard) |
+| `int distanceFromCenter(int square)` | 0 = the center; breaks ties between equal hint squares |
 | `boolean isFull()` | True if no empty squares are left |
 | `ArrayList<Integer> getEmptySquares()` | Every empty square number (the computer picks from this) |
 
@@ -106,14 +111,16 @@ accepts or rejects moves, and records the result. The same class is used for the
 |---|---|---|
 | `xName` | `String` | Player who goes first (plays X) |
 | `oName` | `String` | Player who goes second (plays O) |
-| `mode` | `String` | `TWO_PLAYERS`, `VS_COMPUTER_EASY`, `VS_COMPUTER_MEDIUM`, or `VS_COMPUTER_HARD` (D10) |
+| `mode` | `String` | `TWO_PLAYERS`, `VS_COMPUTER_EASY`, `VS_COMPUTER_INTERMEDIATE`, or `VS_COMPUTER_HARD` (D10) |
 | `board` | `Board` | The squares |
 | `moves` | `ArrayList<Integer>` | Move history: square numbers in the order played. X always plays move 1, 3, 5... |
 | `result` | `String` | `IN_PROGRESS`, `WIN`, `DRAW`, or `FORFEIT` |
 | `winnerName` | `String` | Who won (`""` while in progress or for a draw) |
+| `xErasesLeft`, `oErasesLeft` | `int` | Erases each player has left (start at 2) (D15) |
+| `lockedSquare` | `int` | The square erased last turn (can't be placed on this turn), or -1 (D15) |
 
 Constants: `TWO_PLAYERS = "Two Players"`, `VS_COMPUTER_EASY = "Vs Computer (Easy)"`,
-`VS_COMPUTER_MEDIUM = "Vs Computer (Medium)"`, `VS_COMPUTER_HARD = "Vs Computer (Hard)"`, `IN_PROGRESS = "in progress"`,
+`VS_COMPUTER_INTERMEDIATE = "Vs Computer (Intermediate)"`, `VS_COMPUTER_HARD = "Vs Computer (Hard)"`, `IN_PROGRESS = "in progress"`,
 `WIN = "win"`, `DRAW = "draw"`, `FORFEIT = "forfeit"`.
 
 | Method | Purpose |
@@ -121,7 +128,9 @@ Constants: `TWO_PLAYERS = "Two Players"`, `VS_COMPUTER_EASY = "Vs Computer (Easy
 | `Game(String xName, String oName, String mode)` constructor | New empty board, no moves, `IN_PROGRESS` |
 | `String getCurrentMark()` | `"X"` if an even number of moves have been made, else `"O"` |
 | `String getCurrentPlayerName()` | Name of the player whose turn it is |
-| `String makeMove(int square)` | Rejects the move if the game is over, the square isn't 0–8, or the square is taken, and returns an error message. Otherwise places the mark, adds it to `moves`, checks for a win or draw, and returns `""` |
+| `String makeMove(int square)` | Rejects the move if the game is over, the square isn't on the board, or the square is taken, and returns an error message. Otherwise places the mark, adds it to `moves`, checks for a win or draw, and returns `""` |
+| `String eraseSquare(int square)` | Current player erases one opponent piece: uses the turn, locks the square, stores `-(square + 1)` in `moves`. Returns an error or `""` (D15) |
+| `ArrayList<Integer> getPlayableSquares()` | Empty squares except the locked one (computer and Hint use this) |
 | `void forfeit()` | The current player loses: `result = FORFEIT`, the other player is `winnerName` |
 | `boolean isOver()` | True unless `result` is `IN_PROGRESS` |
 | `boolean isVsComputer()` | True for any of the three Vs Computer modes (`!mode.equals(TWO_PLAYERS)`) |
@@ -161,7 +170,7 @@ names, starting a game, who goes first, the computer's moves, forfeits, filters,
 | `history` | `ArrayList<Game>` | Completed games, oldest first |
 | `currentGame` | `Game` | The game on the board (`null` before the first game). Stays set after it ends so the board can show the winner |
 | `player1GoesFirstNext` | `boolean` | Which name box goes first in the next game. Flips every time a game starts (D3) |
-| `random` | `Random` | Picks random squares and makes Medium's 50/50 choice |
+| `random` | `Random` | Picks random squares and makes Intermediate's 50/50 choice |
 
 Constant: `COMPUTER_NAME = "Computer"`.
 
@@ -172,13 +181,14 @@ Constant: `COMPUTER_NAME = "Computer"`.
 | `String startGame(String name1, String name2, String mode)` | Checks names. Uses `player1GoesFirstNext` to decide who is X, then flips it. Creates `currentGame`. If the computer is X, it moves right away. Returns an error or `""` |
 | `String makeMove(int square)` | Passes the move to `currentGame`. If the game just ended, adds it to `history`. Otherwise lets the computer answer. Returns the error from `Game`, or `""` |
 | `void playComputerIfItsTurn()` | If it's Vs Computer, the game isn't over, and it's the computer's turn, plays `pickComputerSquare()`. Also called right after loading (D8) |
-| `private int pickComputerSquare()` | Easy: `pickRandomSquare()`. Hard: winning square, else blocking square, else random. Medium: random half the time, otherwise Hard's choice (D10) |
+| `private int pickComputerSquare()` | Easy: `pickRandomSquare()`. Hard: winning square, else blocking square, else random. Intermediate: random half the time, otherwise Hard's choice. Hard uses `getHintSquare()` (D10, D14) |
 | `private int pickRandomSquare()` | A random square from the board's `getEmptySquares()` |
 | `private int findWinningSquare(String mark)` | Loops over the 8 lines. If a line has 2 of `mark` and 1 empty square, returns that square. Otherwise `-1` |
 | `boolean hasGameInProgress()` | True if there's a current game that isn't over and has at least 1 move (used for the "Are you sure?" pop-up) |
 | `void forfeitCurrentGame()` | With no moves, throws the game away. Otherwise forfeits it for the player whose turn it is, or for the human in Vs Computer mode (D4), and adds it to `history` |
 | `ArrayList<Game> filterGames(String name, String mode)` | Games where `hasPlayer(name)` is true AND the mode matches. Blank name or `ALL_MODES` ("All") means no filter for that part |
 | `ArrayList<PlayerTotals> getTotals()` | Loops over history and adds a win/draw/loss to both players in each game |
+| `int getHintSquare()` | Strongest square for the current player: win, else block, else best `Board.scoreSquare` (closest to center on a tie). -1 if no game is going (D13) |
 | `PlayerTotals getTotalsFor(String name)` | One player's totals (0 / 0 / 0 if they have no completed games). Used by the board's score bar |
 | `private PlayerTotals findTotals(ArrayList<PlayerTotals> list, String name)` | Finds a player's totals in the list (ignoring case), or adds a new one |
 | getters | `getHistory`, `getCurrentGame`, `isPlayer1GoesFirstNext` |
@@ -211,7 +221,7 @@ BEYOND CSC110: reading and writing files, `try/catch`, `Integer.parseInt`.
 |---|---|
 | `Main` | `main` method: loads with `GameFileStore`, then opens `MainWindow` |
 | `MainWindow` (extends `JFrame`) | Teal header with tabs Play / New Game / History. Holds the `GameManager` and `GameFileStore`. Switches screens (`showStart`, `showBoard`, `showHistory`). `saveNow()` is called after every move, start, and forfeit |
-| `StartPanel` (extends `JPanel`) | Two name boxes, a color choice per player (D11), a mode choice, and a difficulty choice (Easy/Medium/Hard, shown only for Vs Computer) that picks one of the three Vs Computer modes. Start calls `startGame` and shows the error, or goes to the board |
+| `StartPanel` (extends `JPanel`) | Two name boxes, a color choice per player (D11), a mode choice, and a difficulty choice (Easy/Intermediate/Hard, shown only for Vs Computer) that picks one of the three Vs Computer modes. Start calls `startGame` and shows the error, or goes to the board |
 | `BoardPanel` (extends `JPanel`) | 9 buttons (empty ones change color on mouse hover), a status line (`getStatusText()`), and a score bar with both players' W/D/L from `getTotalsFor(name)`. A click calls `makeMove(square)` and shows the error if there is one. New Game shows the "Are you sure?" pop-up when `hasGameInProgress()` is true, then calls `forfeitCurrentGame()` |
 | `HistoryPanel` (extends `JPanel`) | History list, player and mode filters, the selected game's moves, and the totals table |
 | `PieceColors` | The piece color names (incl. Rainbow) and the Color or rainbow gradient for each (D11). UI only |
@@ -220,13 +230,13 @@ BEYOND CSC110: reading and writing files, `try/catch`, `Integer.parseInt`.
 ## Where the rules live
 | Rule | Class.method |
 |---|---|
-| Move must be on an empty square 0–8 while the game is going | `Game.makeMove` |
+| Move must be on an empty square on the board while the game is going | `Game.makeMove` |
 | Turns alternate, X first | `Game.getCurrentMark` (based on move count) |
 | 3 in a row wins, full board with no winner is a draw | `Board.findWinnerMark`, `Board.isFull`, called by `Game.makeMove` |
 | Names: not blank, no `\|`, not "Computer", not the same ignoring case | `GameManager.checkNames` |
 | First player switches every new game. Whoever goes first plays X | `GameManager.startGame` |
 | Computer plays a legal square, including right after start or load | `GameManager.playComputerIfItsTurn` |
-| Difficulty: Easy is random; Hard wins, else blocks, else random; Medium plays like Hard half the time | `GameManager.pickComputerSquare`, `GameManager.findWinningSquare` |
+| Difficulty: Easy is random; Hard plays the Hint move (win, else block, else best square); Intermediate plays like Hard half the time | `GameManager.pickComputerSquare`, `GameManager.findWinningSquare` |
 | Forfeit: player whose turn it is loses (the human vs Computer). A game with no moves is thrown away | `GameManager.forfeitCurrentGame`, `Game.forfeit` |
 | Only completed games go into history | `GameManager.makeMove`, `GameManager.forfeitCurrentGame` |
 | Each completed game counted once, for both players | `GameManager.getTotals` (calculated, never stored) |

@@ -3,13 +3,16 @@ import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GraphicsEnvironment;
+import java.awt.Rectangle;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 
-// The app's window: a teal header with the tabs (Play, New Game, History) and one screen below it.
+// The app's window: a teal header with the tabs (Play, New Game, History, Rules) and one screen below it.
 // Holds the GameManager so every screen uses the same games.
 // BEYOND CSC110: "extends JFrame" is inheritance; this class IS a Swing window.
 public class MainWindow extends JFrame {
@@ -29,20 +32,33 @@ public class MainWindow extends JFrame {
         historyPanel = new HistoryPanel(this);
         cards = new CardLayout();
         screens = new JPanel(cards);
-        screens.add(new StartPanel(this), "start");
+        // BEYOND CSC110: a scroll pane adds a scroll bar if the Start screen is taller than the window.
+        JScrollPane startScroll = new JScrollPane(new StartPanel(this));
+        startScroll.setBorder(null);
+        startScroll.getViewport().setBackground(new Color(0xf4f6f8)); // same grey as the screens
+        startScroll.getVerticalScrollBar().setUnitIncrement(16);
+        screens.add(startScroll, "start");
         screens.add(boardPanel, "board");
         screens.add(historyPanel, "history");
+        screens.add(new RulesPanel(), "rules");
 
         setLayout(new BorderLayout());
         add(makeHeader(), BorderLayout.NORTH);
         add(screens, BorderLayout.CENTER);
-        setSize(640, 700);
+        // BEYOND CSC110: asks Windows how much room the screen has above the taskbar,
+        // so the window is never taller than the screen.
+        Rectangle screen = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        setSize(640, Math.min(700, screen.height));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }
 
     private JPanel makeHeader() {
-        JLabel title = new JLabel("TIC-TAC-TOE");
+        // BEYOND CSC110: a label can show simple HTML; the <span>s make a tiny pink X and a
+        // tiny blue O (written as Unicode codes) in place of the dashes.
+        String piece = "<span style='font-family: Segoe UI Symbol; font-size: 11px; color: ";
+        JLabel title = new JLabel("<html>TIC " + piece + "#fecaca'>✕</span> TAC "
+                + piece + "#bfdbfe'>◯</span> TOE</html>");
         title.setForeground(Color.WHITE);
         title.setFont(new Font("Segoe UI", Font.BOLD, 18));
         title.setBorder(BorderFactory.createEmptyBorder(0, 16, 0, 0));
@@ -53,6 +69,7 @@ public class MainWindow extends JFrame {
         tabs.add(makeTab("Play", () -> showPlay()));
         tabs.add(makeTab("New Game", () -> showStart()));
         tabs.add(makeTab("History", () -> showHistory()));
+        tabs.add(makeTab("Rules", () -> cards.show(screens, "rules")));
 
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(ACCENT);

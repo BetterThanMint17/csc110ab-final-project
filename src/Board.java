@@ -79,8 +79,62 @@ public class Board {
         return true;
     }
 
+    // Empties a square again (used to "try out" a move and take it back).
+    public void clear(int square) {
+        squares[square] = "";
+    }
+
+    // How well a square lines up with this mark's pieces. In each of the 4 directions, counts
+    // the mark's pieces touching the square on both sides, and adds that count squared
+    // (so 3 in one line scores more than 1+1+1 spread out).
+    public int scoreSquare(int square, String mark) {
+        int row = square / size;
+        int col = square % size;
+        int score = 0;
+        int[] rowSteps = {0, 1, 1, 1};
+        int[] colSteps = {1, 0, 1, -1};
+        for (int d = 0; d < 4; d++) {
+            int line = runLength(row, col, rowSteps[d], colSteps[d], mark)
+                    + runLength(row, col, -rowSteps[d], -colSteps[d], mark);
+            score = score + line * line;
+        }
+        return score;
+    }
+
+    // Counts how many of this mark sit next to (row, col) in a straight line in one direction.
+    private int runLength(int row, int col, int rowStep, int colStep, String mark) {
+        int count = 0;
+        int r = row + rowStep;
+        int c = col + colStep;
+        while (r >= 0 && r < size && c >= 0 && c < size && squares[r * size + c].equals(mark)) {
+            count++;
+            r = r + rowStep;
+            c = c + colStep;
+        }
+        return count;
+    }
+
+    // How far a square is from the middle of the board (0 = the very center).
+    // Uses doubled distances so the middle of an 8x8 board works without decimals.
+    public int distanceFromCenter(int square) {
+        int row = square / size;
+        int col = square % size;
+        return Math.abs(2 * row - (size - 1)) + Math.abs(2 * col - (size - 1));
+    }
+
     public boolean isFull() {
         return getEmptySquares().size() == 0;
+    }
+
+    // Every square that holds this mark ("X" or "O").
+    public ArrayList<Integer> getSquaresWithMark(String mark) {
+        ArrayList<Integer> found = new ArrayList<Integer>();
+        for (int i = 0; i < squares.length; i++) {
+            if (squares[i].equals(mark)) {
+                found.add(i);
+            }
+        }
+        return found;
     }
 
     public ArrayList<Integer> getEmptySquares() {

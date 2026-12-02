@@ -61,11 +61,11 @@ public class GameManager {
             currentGame = new Game(name2, name1, mode, size);
         }
         player1GoesFirstNext = !player1GoesFirstNext;
-        playComputerIfItsTurn();
         return "";
     }
 
     // A human clicks a square. Returns "" or the error from Game (taken square, game over...).
+    // The computer does NOT answer here: the screen pauses first, then calls playComputerIfItsTurn.
     public String makeMove(int square) {
         if (currentGame == null) {
             return "Start a game first.";
@@ -75,23 +75,140 @@ public class GameManager {
             return error;
         }
         saveToHistoryIfOver();
-        playComputerIfItsTurn();
         return "";
     }
 
-    // If it's a Vs Computer game that isn't over and it's the computer's turn, the computer moves.
+    // A human erases one of the other player's pieces (uses their turn). The computer
+    // never erases. Returns "" or the error from Game.
+    public String eraseSquare(int square) {
+        if (currentGame == null) {
+            return "Start a game first.";
+        }
+        String error = currentGame.eraseSquare(square);
+        return error;
+    }
+
+    // A human blocks one empty square. Blocking doesn't use a turn, so the computer
+    // doesn't answer yet. Returns "" or the error from Game.
+    public String blockSquare(int square) {
+        if (currentGame == null) {
+            return "Start a game first.";
+        }
+        return currentGame.blockSquare(square);
+    }
+
+    // True if a Vs Computer game is going and it's the computer's turn.
+    public boolean isComputersTurn() {
+        return currentGame != null && currentGame.isVsComputer() && !currentGame.isOver()
+                && currentGame.getCurrentPlayerName().equals(COMPUTER_NAME);
+    }
+
+    // If it's the computer's turn, the computer moves (Chaos may sneak in a cheat first).
     public void playComputerIfItsTurn() {
-        if (currentGame == null || !currentGame.isVsComputer() || currentGame.isOver()) {
+        if (!isComputersTurn()) {
             return;
         }
-        if (currentGame.getCurrentPlayerName().equals(COMPUTER_NAME)) {
-            currentGame.makeMove(pickRandomSquare());
-            saveToHistoryIfOver();
+        if (currentGame.getMode().equals(Game.VS_COMPUTER_CHAOS)) {
+            maybeCheat();
+        }
+        currentGame.makeMove(pickComputerSquare());
+        saveToHistoryIfOver();
+    }
+
+    // CHAOS: a 1 in 4 chance (while cheats are left) to quietly erase or move one of the
+    // human's pieces, chosen at random, before the computer places its own piece.
+    // If a move isn't allowed (it would give the human a win), the piece is erased instead.
+    private void maybeCheat() {
+        if (currentGame.getChaosCheatsLeft() == 0 || random.nextInt(4) != 0) {
+            return;
+        }
+        ArrayList<Integer> theirPieces =
+            currentGame.getBoard().getSquaresWithMark(currentGame.getOtherMark());
+        if (theirPieces.isEmpty()) {
+            return;
+        }
+        int from = theirPieces.get(random.nextInt(theirPieces.size()));
+        ArrayList<Integer> emptySquares = currentGame.getPlayableSquares();
+        boolean moved = false;
+        // A move fills one open square and locks another, so it needs 2 open squares
+        // or the computer would be left with nowhere to place.
+        if (random.nextBoolean() && emptySquares.size() >= 2) {
+            int to = emptySquares.get(random.nextInt(emptySquares.size()));
+            moved = currentGame.chaosMove(from, to);
+        }
+        if (!moved) {
+            currentGame.chaosErase(from);
         }
     }
 
+    // The strongest square for the player whose turn it is, or -1 if no game is going.
+    // Rules, in order: 1) win now, 2) block the opponent's win, 3) best-scoring square.
+    public int getHintSquare() {
+        if (currentGame == null || currentGame.isOver()) {
+            return -1;
+        }
+        String me = currentGame.getCurrentMark();
+        String them = currentGame.getOtherMark();
+        int win = findWinningSquare(me);
+        if (win != -1) {
+            return win;
+        }
+        int block = findWinningSquare(them);
+        if (block != -1) {
+            return block;
+        }
+        return pickBestScoredSquare(me, them);
+    }
+
+    // Tries this mark on every empty square and takes it back. Returns the first
+    // square that would make mark win, or -1 if there isn't one.
+    private int findWinningSquare(String mark) {
+        Board board = currentGame.getBoard();
+        for (int square : currentGame.getPlayableSquares()) {
+            board.place(square, mark);
+            boolean wins = board.findWinnerMark().equals(mark);
+            board.clear(square);
+            if (wins) {
+                return square;
+            }
+        }
+        return -1;
+    }
+
+    // The empty square that best builds my lines AND blocks theirs.
+    // On a tie, the square closer to the center wins (center squares are in more lines).
+    private int pickBestScoredSquare(String me, String them) {
+        Board board = currentGame.getBoard();
+        int bestSquare = -1;
+        int bestScore = -1;
+        int bestDistance = 0;
+        for (int square : currentGame.getPlayableSquares()) {
+            int score = board.scoreSquare(square, me) + board.scoreSquare(square, them);
+            int distance = board.distanceFromCenter(square);
+            if (score > bestScore || (score == bestScore && distance < bestDistance)) {
+                bestSquare = square;
+                bestScore = score;
+                bestDistance = distance;
+            }
+        }
+        return bestSquare;
+    }
+
+    // Easy: random. Hard and Chaos: the same smart rules as the Hint button.
+    // Intermediate: Hard's choice half the time, random the other half.
+    private int pickComputerSquare() {
+        String mode = currentGame.getMode();
+        if (mode.equals(Game.VS_COMPUTER_HARD) || mode.equals(Game.VS_COMPUTER_CHAOS)) {
+            return getHintSquare();
+        }
+        if (mode.equals(Game.VS_COMPUTER_INTERMEDIATE) && random.nextBoolean()) {
+            return getHintSquare();
+        }
+        return pickRandomSquare();
+    }
+
     private int pickRandomSquare() {
-        ArrayList<Integer> empty = currentGame.getBoard().getEmptySquares();
+        ArrayList<Integer> empty = currentGame.getPlayableSquares();
         return empty.get(random.nextInt(empty.size()));
     }
 
