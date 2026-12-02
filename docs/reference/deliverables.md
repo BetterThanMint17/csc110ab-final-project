@@ -1,4 +1,4 @@
-# CSC110 Final Project — Deliverables, Dates & Rubrics
+# Deliverables, Dates & Rubrics
 
 **100 points = 35% of your course grade.** Most points are for **understanding and process**: planning, steering
 Claude, and explaining your work. Claude can write code fast, but it can't understand it for you.
@@ -39,4 +39,35 @@ JUnit tests are **not graded**. The skills write a few because they help Claude 
 | Slide deck | 5 | Communication |
 
 ## Rubrics
-Detailed rubrics for each part are coming soon.
+Rubrics for the other parts are coming soon.
+
+### Live demo (10 points)
+| Points | What I'm looking for |
+|---|---|
+| 4 | **The app works live.** You run it from your repo and walk through a real story that hits every major requirement. |
+| 3 | **The key moments.** One error case (it rejects bad input), a summary or total changing, and save → close → reopen with everything still there. |
+| 3 | **Your build story.** 2–3 real steering moments told in your own words, each tied to the class it produced and a CSC110 concept. |
+
+### Slide deck (5 points)
+| Points | What I'm looking for |
+|---|---|
+| 1 | **My classes at a glance:** every class, one line each, linked to its file on GitHub. |
+| 3 | **Steering → code slides:** 2–3 moments, each with what Claude suggested, what you changed, the class or method it produced (link + short snippet), and the CSC110 concept. |
+| 1 | **My data:** key fields and a few real lines of your save file. PDF in `docs/` and on Canvas. |
+
+### Q&A (15 points: 5 per area)
+I'll ask about 3 questions, at least one per area. You can open your code and docs.
+
+| Area | What I'll ask about |
+|---|---|
+| **Architecture** | Why your app has these classes. Which class owns which data. Where a rule lives and why there. What happens to linked data when something is edited or deleted. |
+| **Your data** | Why you chose these fields and types. What gets saved, what gets calculated, and why. Why your save file looks the way it does. |
+| **Steering → concepts** | Pick a moment from your steering log: what Claude suggested, what you changed, and **which class, method, or CSC110 concept came out of it**. How you checked that it worked. |
+
+| Score (each area) | Looks like |
+|---|---|
+| 5 | Clear and correct, in your own words. You point to the real code or doc and explain *why*, not just *what*. |
+| 4 | Mostly right. Small gaps, or needed one hint. |
+| 3 | Describes what the code does but can't explain why it's built that way. |
+| 1–2 | Vague, memorized, or only partly right. |
+| 0 | Couldn't answer or couldn't find it in the code. |

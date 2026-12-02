@@ -1,20 +1,20 @@
-# CSC110 Final Project — Slide Deck Outline
+# Slide Deck Outline
 
-**8–10 slides** in any tool (Google Slides, PowerPoint, Canva). Slides + live demo take **about 5 minutes**, then about 3
-minutes of Q&A. Export a PDF to `docs/slides.pdf` **and** upload it to Canvas. `/demo-prep` drafts each slide's content;
-you make it look good and say it in your own words. Short bullets on the slide; the explanation comes from you.
+**5–7 slides** in any tool (Google Slides, PowerPoint, Canva). Your presentation is a **build story**: show the app
+working, then show how your steering shaped the classes Claude wrote and which CSC110 concepts they use. Slides + live
+demo take **about 5 minutes**, then about 3 minutes of Q&A. Export a PDF to `docs/slides.pdf` **and** upload it to
+Canvas. `/demo-prep` drafts each slide's content; you make it look good and say it in your own words.
 
 | # | Slide | What goes on it |
 |---|---|---|
-| 1 | **Title** | App name, one-line pitch, your name, a screenshot |
-| 2 | **The problem & the user** | Who uses it and what they need (from your proposal) |
-| 3 | **Demo roadmap** | The 3–4 things you're about to show live (then switch to the app) |
-| 4 | **Architecture** | Your class diagram (simplified), with one sentence: "Model classes hold data and rules; the UI calls them." |
-| 5 | **A rule I'm proud of** | One consistency/validation rule: the code snippet (≤ 12 lines) and how it works |
-| 6 | **Save & reopen** | Your save-file format (a few example lines) and how loading rebuilds objects |
-| 7 | **CSC110 concepts in my code** | Your ⭐ top 3 from the concept map: concept → where → why it matters |
-| 8 | **How I steered Claude** | 2–3 real moments from your steering log: what Claude did, what you changed, why |
-| 9 | **What I learned / what's next** | One lesson about programming, one about working with AI, one feature you'd add |
-| 10 | *(optional)* **Testing** | Your JUnit tests by name, and a bug they caught |
+| 1 | **The app & the user** | App name, who it's for, the problem in one sentence, a screenshot, your name. **Then switch to the live demo (about 3 minutes).** |
+| 2 | **My classes at a glance** | Every class in `src/`, one line each: what it owns or does. Mark which are model (data + rules) and which are UI. **Each class name links to its file on GitHub.** |
+| 3–5 | **Steering → code** (one slide per moment, 2–3 slides) | A real moment from your steering log: **Claude suggested** → **I changed** → **so now** (the class or method it produced, linked, with a snippet of 8 lines or fewer) → **CSC110 concept** it uses. |
+| 6 | **My data** | The fields that matter and why you chose their types. What's saved vs. calculated. 3–5 real lines of your save file. |
+| 7 | *(optional)* **What I learned** | One lesson about programming and one about working with AI. Fine to say this out loud instead. |
 
-**Tips:** include screenshots as a backup in case the app misbehaves. For code: big font, a small snippet, the key line highlighted.
+**GitHub links:** open the file on your repo page and copy the address, for example
+`https://github.com/<you>/<repo>/blob/main/src/Garden.java`. Add `#L70-L82` to the end to highlight lines 70–82.
+
+**Tips:** short bullets, big code font, the key line highlighted. Put screenshots in as a backup in case the app
+misbehaves. Don't paste whole classes: the snippet is the 8 lines that matter, and the link is the rest.
