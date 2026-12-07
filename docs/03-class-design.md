@@ -15,7 +15,7 @@ classDiagram
         -Game currentGame
         -boolean player1GoesFirstNext
         +checkNames(name1, name2, mode) String
-        +startGame(name1, name2, mode) String
+        +startGame(name1, name2, mode, size) String
         +makeMove(square) String
         +playComputerIfItsTurn() void
         -pickComputerSquare() int
@@ -32,7 +32,11 @@ classDiagram
         -ArrayList~Integer~ moves
         -String result
         -String winnerName
+        -ArrayList~Block~ blocks
+        -ArrayList~String~ extras
         +makeMove(square) String
+        +eraseSquare(square) String
+        +blockSquare(square) String
         +forfeit() void
         +getCurrentPlayerName() String
         +isOver() boolean
@@ -52,17 +56,27 @@ classDiagram
         -int draws
         -int losses
     }
+    class Block {
+        -int square
+        -String ownerMark
+        -int movesLeft
+        +countDown() void
+        +isExpired() boolean
+    }
     class GameFileStore {
-        +save(GameManager) void
+        +save(GameManager) String
         +load() GameManager
     }
     class MainWindow
     class StartPanel
     class BoardPanel
     class HistoryPanel
+    class RulesPanel
 
     GameManager "1" o-- "*" Game : history + currentGame
     Game "1" *-- "1" Board
+    Game "1" o-- "*" Block : blocks in effect
+    MainWindow --> RulesPanel
     GameManager ..> PlayerTotals : builds
     GameFileStore ..> GameManager : saves / loads
     MainWindow --> GameManager
@@ -111,26 +125,35 @@ accepts or rejects moves, and records the result. The same class is used for the
 |---|---|---|
 | `xName` | `String` | Player who goes first (plays X) |
 | `oName` | `String` | Player who goes second (plays O) |
-| `mode` | `String` | `TWO_PLAYERS`, `VS_COMPUTER_EASY`, `VS_COMPUTER_INTERMEDIATE`, or `VS_COMPUTER_HARD` (D10) |
+| `mode` | `String` | `TWO_PLAYERS`, `VS_COMPUTER_EASY`, `VS_COMPUTER_INTERMEDIATE`, `VS_COMPUTER_HARD`, or `VS_COMPUTER_CHAOS` (D10, D16) |
 | `board` | `Board` | The squares |
 | `moves` | `ArrayList<Integer>` | Move history: square numbers in the order played. X always plays move 1, 3, 5... |
 | `result` | `String` | `IN_PROGRESS`, `WIN`, `DRAW`, or `FORFEIT` |
 | `winnerName` | `String` | Who won (`""` while in progress or for a draw) |
 | `xErasesLeft`, `oErasesLeft` | `int` | Erases each player has left (start at 2) (D15) |
 | `lockedSquare` | `int` | The square erased last turn (can't be placed on this turn), or -1 (D15) |
+| `blocks` | `ArrayList<Block>` | Blocks still in effect (D17) |
+| `xBlocksLeft`, `oBlocksLeft` | `int` | Blocks each player has left (2 on 3x3, 4 on 8x8) (D17) |
+| `chaosCheatsLeft` | `int` | Sneaky changes the Chaos computer may still make (5 on 3x3, 8 on 8x8) (D16) |
+| `extras` | `ArrayList<String>` | Blocks and Chaos changes in the order they happened, kept only so a game can be saved and reloaded exactly (D20) |
 
 Constants: `TWO_PLAYERS = "Two Players"`, `VS_COMPUTER_EASY = "Vs Computer (Easy)"`,
 `VS_COMPUTER_INTERMEDIATE = "Vs Computer (Intermediate)"`, `VS_COMPUTER_HARD = "Vs Computer (Hard)"`, `IN_PROGRESS = "in progress"`,
-`WIN = "win"`, `DRAW = "draw"`, `FORFEIT = "forfeit"`.
+`WIN = "win"`, `DRAW = "draw"`, `FORFEIT = "forfeit"`, `VS_COMPUTER_CHAOS = "Vs Computer (Chaos)"`.
+Number constants: `ERASES_PER_PLAYER = 2`, `BLOCK_LENGTH = 3`, `BLOCKS_PER_PLAYER_3X3 = 2`,
+`BLOCKS_PER_PLAYER_8X8 = 4`, `CHAOS_CHEATS_3X3 = 5`, `CHAOS_CHEATS_8X8 = 8`.
 
 | Method | Purpose |
 |---|---|
-| `Game(String xName, String oName, String mode)` constructor | New empty board, no moves, `IN_PROGRESS` |
+| `Game(String xName, String oName, String mode, int size)` constructor | New empty board (size 3 or 8), no moves, `IN_PROGRESS` |
 | `String getCurrentMark()` | `"X"` if an even number of moves have been made, else `"O"` |
 | `String getCurrentPlayerName()` | Name of the player whose turn it is |
 | `String makeMove(int square)` | Rejects the move if the game is over, the square isn't on the board, or the square is taken, and returns an error message. Otherwise places the mark, adds it to `moves`, checks for a win or draw, and returns `""` |
 | `String eraseSquare(int square)` | Current player erases one opponent piece: uses the turn, locks the square, stores `-(square + 1)` in `moves`. Returns an error or `""` (D15) |
-| `ArrayList<Integer> getPlayableSquares()` | Empty squares except the locked one (computer and Hint use this) |
+| `String blockSquare(int square)` | Current player blocks an empty square for `BLOCK_LENGTH` moves. Does not use the turn. Returns an error or `""` (D17) |
+| `boolean isBlocked(int square)`, `int getBlocksLeft(String mark)` | Used by the rules and for drawing the board (D17) |
+| `boolean chaosErase(int square)`, `boolean chaosMove(int from, int to)` | The Chaos computer's sneaky changes. They never use a turn and never give anyone a win (D16) |
+| `ArrayList<Integer> getPlayableSquares()` | Empty squares except locked and blocked ones (computer and Hint use this) |
 | `String getForfeitLoserName()` | Who loses if the game is quit now: the player whose turn it is, or the human in Vs Computer mode (D4) |
 | `void forfeit()` | `getForfeitLoserName()` loses: `result = FORFEIT`, the other player is `winnerName` |
 | `boolean isOver()` | True unless `result` is `IN_PROGRESS` |
@@ -139,10 +162,28 @@ Constants: `TWO_PLAYERS = "Two Players"`, `VS_COMPUTER_EASY = "Vs Computer (Easy
 | `boolean hasPlayer(String name)` | True if `name` matches X or O, trimmed and ignoring case (D2) |
 | `String getStatusText()` | e.g. "Ana's turn (X)", "Ana wins!", "Draw!", "Ben forfeited. Ana wins!" |
 | `ArrayList<String> getMoveDescriptions()` | e.g. "1. Ana (X): square 4", for reviewing moves (F7) |
-| getters | `getXName`, `getOName`, `getMode`, `getBoard`, `getMoves`, `getResult`, `getWinnerName` (no setters) |
+| getters | `getXName`, `getOName`, `getMode`, `getBoard`, `getMoves`, `getExtras`, `getResult`, `getWinnerName` (no setters) |
 
 **CSC110 concepts shown:** classes and objects, private fields, constructor, getters, `String` constants,
 an object holding another object (`Board`), `ArrayList`, validation that returns a message.
+
+### `Block` — model
+**Responsibility:** One blocked square: which square, who blocked it, and how many moves it has left (D17).
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| `square` | `int` | The blocked square number |
+| `ownerMark` | `String` | `"X"` or `"O"`: who placed the block |
+| `movesLeft` | `int` | Moves until the block runs out (starts at 3) |
+
+| Method | Purpose |
+|---|---|
+| `Block(int square, String ownerMark, int movesLeft)` constructor | Sets the three fields |
+| `void countDown()` | One move was made: `movesLeft` goes down by 1 |
+| `boolean isExpired()` | True when no moves are left; `Game.countDownBlocks` then removes it |
+| getters | `getSquare`, `getOwnerMark`, `getMovesLeft` |
+
+**CSC110 concepts shown:** a small class with private fields, a constructor, and getters; objects stored in an `ArrayList`.
 
 ### `PlayerTotals` — model
 **Responsibility:** One player's wins, draws, and losses. It's built fresh from history every time it's
@@ -222,12 +263,15 @@ BEYOND CSC110: reading and writing files, `try/catch`, `Integer.parseInt`.
 | Class | Responsibility |
 |---|---|
 | `Main` | `main` method: opens `MainWindow` (which loads the save file with `GameFileStore`) |
-| `MainWindow` (extends `JFrame`) | Teal header with tabs Play / New Game / History. Holds the `GameManager` and `GameFileStore`. Switches screens (`showStart`, `showBoard`, `showHistory`). `saveNow()` is called after every move, start, and forfeit |
+| `MainWindow` (extends `JFrame`) | Teal header with tabs Play / New Game / History / Rules. Holds the `GameManager` and `GameFileStore`. Switches screens (`showStart`, `showBoard`, `showHistory`). `saveNow()` is called after every move, start, and forfeit |
 | `StartPanel` (extends `JPanel`) | Two name boxes, a color choice per player (D11), a mode choice, and a difficulty choice (Easy/Intermediate/Hard, shown only for Vs Computer) that picks one of the three Vs Computer modes. Start calls `startGame` and shows the error, or goes to the board |
-| `BoardPanel` (extends `JPanel`) | 9 buttons (empty ones change color on mouse hover), a status line (`getStatusText()`), and a score bar with both players' W/D/L from `getTotalsFor(name)`. A click calls `makeMove(square)` and shows the error if there is one. New Game calls `MainWindow.showStart()`, which shows the "Are you sure?" pop-up when `quittingCountsAsLoss()` is true, then calls `forfeitCurrentGame()` |
+| `BoardPanel` (extends `JPanel`) | 9 buttons (empty ones change color on mouse hover), a status line (`getStatusText()`), the turn banner, and Hint / Erase / Block buttons. A click calls `makeMove(square)` and shows the error if there is one. New Game calls `MainWindow.showStart()`, which shows the "Are you sure?" pop-up when `quittingCountsAsLoss()` is true, then calls `forfeitCurrentGame()` |
 | `HistoryPanel` (extends `JPanel`) | History list, player and mode filters, the selected game's moves, and the totals table |
 | `PieceColors` | The piece color names (incl. Rainbow) and the Color or rainbow gradient for each (D11). UI only |
 | `SquareButton` (extends `JButton`) | One board square. Draws its emoji piece itself in the player's color or a rainbow gradient |
+| `RulesPanel` (extends `JPanel`) | The Rules tab: how to play, erases, and blocks. Leaves Chaos out on purpose (D18) |
+| `TurnBanner` (extends `JPanel`) | The colored "whose turn" banner on the board, in that player's piece color (D19) |
+| `Style` | The modern look: colors, fonts, rounded buttons and drop-downs. UI only |
 
 ## Where the rules live
 | Rule | Class.method |
@@ -239,6 +283,9 @@ BEYOND CSC110: reading and writing files, `try/catch`, `Integer.parseInt`.
 | First player switches every new game. Whoever goes first plays X | `GameManager.startGame` |
 | Computer plays a legal square, including right after start or load | `GameManager.playComputerIfItsTurn` |
 | Difficulty: Easy is random; Hard plays the Hint move (win, else block, else best square); Intermediate plays like Hard half the time | `GameManager.pickComputerSquare`, `GameManager.findWinningSquare` |
+| Erase: 2 per player, opponent's piece only, uses the turn, square locked for one turn (D15) | `Game.eraseSquare` |
+| Block: free, lasts 3 moves, limited per player, must leave enough open squares (D17) | `Game.blockSquare`, `Game.countDownBlocks` |
+| Chaos computer: limited sneaky erases and moves, never a turn, never an instant win (D16) | `GameManager.maybeCheat`, `Game.chaosErase`, `Game.chaosMove` |
 | Forfeit: player whose turn it is loses (the human vs Computer). A game with no moves is thrown away | `GameManager.forfeitCurrentGame`, `Game.forfeit` |
 | Only completed games go into history | `GameManager.makeMove`, `GameManager.forfeitCurrentGame` |
 | Each completed game counted once, for both players | `GameManager.getTotals` (calculated, never stored) |

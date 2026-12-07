@@ -116,3 +116,16 @@ You'll use these in your write-up and slides. Template:
     through the normal rules to rebuild them, and skips a line if the replay doesn't match.
 - **Next:** Check save → close → reopen on screen, run the manual test checklist, then the
   final write-up, concept map, slides, and demo practice. The final is due Dec 9.
+
+## 2026-12-07: Concept map and write-up draft
+- **Goal:** Start the final write-up after the last Must features were done.
+- **What I asked for:** I asked Claude for the next step, then ran `/final-writeup`.
+- **How I steered / corrected Claude:**
+  - I did not change anything in this session. Claude filled in the concept map, drafted the factual
+    parts of the write-up (sections 1-6) and the README, and updated the class design doc because
+    it was missing `Block`, Chaos, and the Rules tab.
+- **What I learned:**
+  - The design doc had fallen behind the code. Features I added late (blocking, Chaos) were in
+    `docs/decisions.md` but not in the class design.
+- **Next:** Run the 17-step manual checklist, take a screenshot, pick my top 3 concepts, and write
+  sections 8-10 in my own words. Then tag `final` and do `/demo-prep`. The final is due Dec 9.
