@@ -35,13 +35,13 @@ Tic-tac-toe (Arcade Game). Due Mon Nov 30. Final submission + demo Wed Dec 9.
 - [ ] F1 Play a game: click squares, turns alternate, detects win/draw, rejects taken squares and moves after the game ends
 - [ ] F2 Start a game: enter names, choose mode (Two Players / Vs Computer), name validation
 - [ ] F3 Computer opponent: random legal move
-- [ ] F4 New game / forfeit: "Are you sure?" pop-up, forfeit rule, history kept
+- [x] F4 New game / forfeit: "Are you sure?" pop-up, forfeit rule, history kept
 - [ ] F5 Game history: list of completed games (players, mode, result)
 - [ ] F6 Filter history by player name or by mode
 - [ ] F7 Review moves: see the move list of a past game
 - [ ] F8 Player totals: wins / draws / losses per player
-- [ ] F9 Save and reopen: history + unfinished game (board, turn, names, mode, who starts next)
-- [ ] Sample data file in `data/` so the instructor can test right away
+- [x] F9 Save and reopen: history + unfinished game (board, turn, names, mode, who starts next)
+- [x] Sample data file in `data/` so the instructor can test right away
 ### Should (makes it good)
 - [ ] F10 Computer difficulty: Easy (random), Intermediate (smart half the time), Hard (same smart rules as Hint, D14). Saved as part of the mode (D10)
 - [ ] Theme: emoji pieces (❌ / ⭕) and a "clean modern" look: light background, white squares, teal accent header and buttons. Colors are listed at the top of the prototype CSS

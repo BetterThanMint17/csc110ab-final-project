@@ -100,3 +100,19 @@ You'll use these in your write-up and slides. Template:
   - To pause before the computer moves, the screen (with a Swing Timer) has to decide when the
     computer plays, not the model.
 - **Next:** F9 saving, the final write-up and concept map, and demo prep. The final is due Dec 9.
+
+## 2026-12-07: Forfeit (F4) and save / reopen (F9)
+- **Goal:** Finish the last two Must features on feature-freeze day.
+- **What I asked for:** I asked Claude what was left and told it to get going. Claude listed F4
+  (forfeit) and F9 (saving) as the missing requirements and built them in that order.
+- **How I steered / corrected Claude:**
+  - After F4 was written, I asked to see the app running before going on to the next feature.
+  - I did not change Claude's design for these two features. Claude made these calls and told me:
+    the "Are you sure?" pop-up only shows when quitting would count as a loss; the save file
+    also stores the board size, Blocks, and the Chaos changes (D20), which is different from
+    the plan Claude first gave me.
+- **What I learned:**
+  - The save file doesn't store the board or the winner. The app replays the saved moves
+    through the normal rules to rebuild them, and skips a line if the replay doesn't match.
+- **Next:** Check save → close → reopen on screen, run the manual test checklist, then the
+  final write-up, concept map, slides, and demo practice. The final is due Dec 9.

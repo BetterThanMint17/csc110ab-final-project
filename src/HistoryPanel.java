@@ -213,6 +213,9 @@ public class HistoryPanel extends JPanel {
         if (game.getResult().equals(Game.DRAW)) {
             return makeBadge("Draw", DRAW_BG, DRAW_TEXT);
         }
+        if (game.getResult().equals(Game.FORFEIT)) {
+            return makeBadge(game.getWinnerName() + " won (forfeit)", WIN_BG, WIN_TEXT);
+        }
         return makeBadge(game.getWinnerName() + " won", WIN_BG, WIN_TEXT);
     }
 

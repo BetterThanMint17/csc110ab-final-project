@@ -212,6 +212,31 @@ public class GameManager {
         return empty.get(random.nextInt(empty.size()));
     }
 
+    // True if a game has started and nobody has won, drawn, or quit yet.
+    public boolean hasGameInProgress() {
+        return currentGame != null && !currentGame.isOver();
+    }
+
+    // True if quitting right now would be recorded as a loss (a game is going and
+    // at least one move has been made). The screen uses this to decide whether to warn.
+    public boolean quittingCountsAsLoss() {
+        return hasGameInProgress() && !currentGame.getMoves().isEmpty();
+    }
+
+    // Quits the game that is going. With no moves made, the game is thrown away and
+    // nothing is recorded. Otherwise it is a forfeit and goes into history.
+    public void forfeitCurrentGame() {
+        if (!hasGameInProgress()) {
+            return;
+        }
+        if (currentGame.getMoves().isEmpty()) {
+            currentGame = null;
+            return;
+        }
+        currentGame.forfeit();
+        saveToHistoryIfOver();
+    }
+
     // Only finished games go into history.
     private void saveToHistoryIfOver() {
         if (currentGame.isOver()) {
@@ -268,5 +293,22 @@ public class GameManager {
 
     public Game getCurrentGame() {
         return currentGame;
+    }
+
+    public boolean isPlayer1GoesFirstNext() {
+        return player1GoesFirstNext;
+    }
+
+    // The next three are only used by GameFileStore when it loads the save file.
+    public void addToHistory(Game game) {
+        history.add(game);
+    }
+
+    public void setCurrentGame(Game game) {
+        currentGame = game;
+    }
+
+    public void setPlayer1GoesFirstNext(boolean player1GoesFirstNext) {
+        this.player1GoesFirstNext = player1GoesFirstNext;
     }
 }

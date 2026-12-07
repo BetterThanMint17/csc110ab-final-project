@@ -168,10 +168,18 @@ public class BoardPanel extends JPanel {
         refresh();
     }
 
+    // Called when the player leaves the game, so a pause that is still counting down
+    // doesn't fire after the game is gone.
+    public void cancelPause() {
+        turnTimer.stop();
+        waiting = false;
+    }
+
     // The Timer calls this when the pause ends. If it's the computer's turn, it moves now.
     private void pauseOver() {
         waiting = false;
         window.getManager().playComputerIfItsTurn();
+        window.saveNow();
         refresh();
     }
 
@@ -260,6 +268,7 @@ public class BoardPanel extends JPanel {
         } else {
             showMessage(error, ERROR);
         }
+        window.saveNow();
         refresh();
         if (turnUsed) {
             startPauseAfterTurn();
@@ -302,7 +311,7 @@ public class BoardPanel extends JPanel {
         String colorName = xColorName;
         if (game.getResult().equals(Game.DRAW)) {
             colorName = "Grey";
-        } else if (game.getResult().equals(Game.WIN)) {
+        } else if (game.isOver()) { // a win or a forfeit: use the winner's color
             if (game.getWinnerName().equals(game.getOName())) {
                 colorName = oColorName;
             }

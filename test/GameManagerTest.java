@@ -128,4 +128,37 @@ public class GameManagerTest {
         assertNotEquals(4, (int) game.getMoves().get(1));
         assertTrue(game.getCurrentPlayerName().equals("Ana"));
     }
+
+    @Test
+    void forfeitGivesTheLossToThePlayerWhoseTurnItIs() {
+        GameManager manager = new GameManager();
+        manager.startGame("Ana", "Ben", Game.TWO_PLAYERS, 3); // Ana is X
+        manager.makeMove(0); // Ana
+        manager.makeMove(4); // Ben, so now it's Ana's turn
+        manager.forfeitCurrentGame();
+
+        assertEquals(1, manager.getHistory().size());
+        Game game = manager.getHistory().get(0);
+        assertEquals(Game.FORFEIT, game.getResult());
+        assertEquals("Ben", game.getWinnerName());
+        assertEquals("Ana", game.getLoserName());
+    }
+
+    @Test
+    void forfeitWithNoMovesIsThrownAway() {
+        GameManager manager = new GameManager();
+        manager.startGame("Ana", "Ben", Game.TWO_PLAYERS, 3);
+        manager.forfeitCurrentGame();
+        assertEquals(0, manager.getHistory().size());
+        assertFalse(manager.hasGameInProgress());
+    }
+
+    @Test
+    void humanLosesAForfeitEvenOnTheComputersTurn() {
+        GameManager manager = new GameManager();
+        manager.startGame("Ana", "", Game.VS_COMPUTER_EASY, 3); // Ana goes first
+        manager.makeMove(4); // now it's the computer's turn
+        manager.forfeitCurrentGame();
+        assertEquals(GameManager.COMPUTER_NAME, manager.getHistory().get(0).getWinnerName());
+    }
 }

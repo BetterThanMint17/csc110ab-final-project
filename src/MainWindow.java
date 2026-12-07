@@ -9,6 +9,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 
@@ -18,7 +19,11 @@ import javax.swing.JScrollPane;
 public class MainWindow extends JFrame {
     private static final Color ACCENT = new Color(0x0d9488);
 
+    private static final String SAVE_FILE = "data/games.txt";
+
     private GameManager manager;
+    private GameFileStore store;
+    private boolean saveErrorShown; // so a save problem is reported once, not after every move
     private BoardPanel boardPanel;
     private HistoryPanel historyPanel;
     private JPanel screens;
@@ -27,7 +32,8 @@ public class MainWindow extends JFrame {
 
     public MainWindow() {
         super("Tic-Tac-Toe");
-        manager = new GameManager();
+        store = new GameFileStore(SAVE_FILE);
+        manager = store.load(); // past games and any unfinished game from last time
         boardPanel = new BoardPanel(this);
         historyPanel = new HistoryPanel(this);
         cards = new CardLayout();
@@ -51,6 +57,31 @@ public class MainWindow extends JFrame {
         setSize(640, Math.min(700, screen.height));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        resumeSavedGame();
+    }
+
+    // If the save file had an unfinished game, open straight to its board.
+    // Piece colors aren't saved, so a resumed game uses Red and Blue.
+    private void resumeSavedGame() {
+        if (!manager.hasGameInProgress()) {
+            return;
+        }
+        Game game = manager.getCurrentGame();
+        // The first player switches each game, so this tells us who player 1 was.
+        String player1Name = game.getXName();
+        if (manager.isPlayer1GoesFirstNext()) {
+            player1Name = game.getOName();
+        }
+        showBoard(player1Name, "Red", "Blue");
+    }
+
+    // Writes every game to the save file. Called after each start, move, and forfeit.
+    public void saveNow() {
+        String error = store.save(manager);
+        if (!error.isEmpty() && !saveErrorShown) {
+            saveErrorShown = true;
+            JOptionPane.showMessageDialog(this, error);
+        }
     }
 
     private JPanel makeHeader() {
@@ -96,7 +127,22 @@ public class MainWindow extends JFrame {
         return manager;
     }
 
+    // Going to the Start screen quits the game that is going. If that would count as a
+    // loss, ask first, and stay on the current screen if the player says no.
     public void showStart() {
+        if (manager.quittingCountsAsLoss()) {
+            // BEYOND CSC110: JOptionPane shows a pop-up with Yes / No buttons and waits for a click.
+            int answer = JOptionPane.showConfirmDialog(this,
+                    "Are you sure? This counts as a loss for "
+                    + manager.getCurrentGame().getForfeitLoserName() + ".",
+                    "Quit this game?", JOptionPane.YES_NO_OPTION);
+            if (answer != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+        manager.forfeitCurrentGame();
+        boardPanel.cancelPause();
+        saveNow();
         cards.show(screens, "start");
     }
 
@@ -117,6 +163,7 @@ public class MainWindow extends JFrame {
     // player1Name tells the board which player owns color1 (player 1 isn't always X).
     public void showBoard(String player1Name, String color1, String color2) {
         boardPanel.showGame(player1Name, color1, color2);
+        saveNow();
         cards.show(screens, "board");
     }
 }

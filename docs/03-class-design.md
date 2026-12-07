@@ -131,7 +131,8 @@ Constants: `TWO_PLAYERS = "Two Players"`, `VS_COMPUTER_EASY = "Vs Computer (Easy
 | `String makeMove(int square)` | Rejects the move if the game is over, the square isn't on the board, or the square is taken, and returns an error message. Otherwise places the mark, adds it to `moves`, checks for a win or draw, and returns `""` |
 | `String eraseSquare(int square)` | Current player erases one opponent piece: uses the turn, locks the square, stores `-(square + 1)` in `moves`. Returns an error or `""` (D15) |
 | `ArrayList<Integer> getPlayableSquares()` | Empty squares except the locked one (computer and Hint use this) |
-| `void forfeit()` | The current player loses: `result = FORFEIT`, the other player is `winnerName` |
+| `String getForfeitLoserName()` | Who loses if the game is quit now: the player whose turn it is, or the human in Vs Computer mode (D4) |
+| `void forfeit()` | `getForfeitLoserName()` loses: `result = FORFEIT`, the other player is `winnerName` |
 | `boolean isOver()` | True unless `result` is `IN_PROGRESS` |
 | `boolean isVsComputer()` | True for any of the three Vs Computer modes (`!mode.equals(TWO_PLAYERS)`) |
 | `String getLoserName()` | The other player when there's a winner, `""` for a draw |
@@ -185,7 +186,8 @@ Constant: `COMPUTER_NAME = "Computer"`.
 | `private int pickRandomSquare()` | A random square from the board's `getEmptySquares()` |
 | `private int findWinningSquare(String mark)` | Loops over the 8 lines. If a line has 2 of `mark` and 1 empty square, returns that square. Otherwise `-1` |
 | `boolean hasGameInProgress()` | True if there's a current game that isn't over and has at least 1 move (used for the "Are you sure?" pop-up) |
-| `void forfeitCurrentGame()` | With no moves, throws the game away. Otherwise forfeits it for the player whose turn it is, or for the human in Vs Computer mode (D4), and adds it to `history` |
+| `void forfeitCurrentGame()` | With no moves, throws the game away. Otherwise forfeits it (`Game.forfeit`) and adds it to `history` |
+| `boolean quittingCountsAsLoss()` | True if a game is going and at least one move was made. The screen uses it to decide whether to show the warning |
 | `ArrayList<Game> filterGames(String name, String mode)` | Games where `hasPlayer(name)` is true AND the mode matches. Blank name or `ALL_MODES` ("All") means no filter for that part |
 | `ArrayList<PlayerTotals> getTotals()` | Loops over history and adds a win/draw/loss to both players in each game |
 | `int getHintSquare()` | Strongest square for the current player: win, else block, else best `Board.scoreSquare` (closest to center on a tie). -1 if no game is going (D13) |
@@ -209,9 +211,9 @@ The board is never saved. It's rebuilt by replaying the saved moves through `Gam
 |---|---|
 | `GameFileStore(String filePath)` constructor | Tests can use a different file |
 | `void save(GameManager manager)` | Writes the `NEXT` line, one `GAME` line per completed game, and a `CURRENT` line if a game is in progress |
-| `GameManager load()` | Missing file → empty manager. Broken line → skipped. After loading, calls `playComputerIfItsTurn()` |
-| `private Game rebuildGame(String[] parts)` | Makes a `Game`, replays the moves, and calls `forfeit()` if the saved result is forfeit. Returns `null` if the line is broken or the replayed result doesn't match the saved one |
-| `private String movesToText(ArrayList<Integer> moves)` | `[0, 4, 8]` → `"0,4,8"` |
+| `GameManager load()` | Missing file → empty manager. Broken line → skipped. (The board screen makes the computer move after loading, if it is its turn) |
+| `private Game rebuildGame(String[] parts, String movesText, String extrasText)` | Makes a `Game` and replays the moves and extras through the normal rules. Returns `null` if the line is broken. `readLine` then calls `forfeit()` for a saved forfeit and skips the game if the replayed result doesn't match the saved one |
+| `private String movesText(Game game)`, `extrasText(Game game)` | `[0, 4, 8]` → `"0,4,8"`, or `-` if empty |
 
 **CSC110 concepts shown:** `String` methods (`split`, `trim`), loops, building strings.
 BEYOND CSC110: reading and writing files, `try/catch`, `Integer.parseInt`.
@@ -219,10 +221,10 @@ BEYOND CSC110: reading and writing files, `try/catch`, `Integer.parseInt`.
 ### UI classes (Swing; no rules in here)
 | Class | Responsibility |
 |---|---|
-| `Main` | `main` method: loads with `GameFileStore`, then opens `MainWindow` |
+| `Main` | `main` method: opens `MainWindow` (which loads the save file with `GameFileStore`) |
 | `MainWindow` (extends `JFrame`) | Teal header with tabs Play / New Game / History. Holds the `GameManager` and `GameFileStore`. Switches screens (`showStart`, `showBoard`, `showHistory`). `saveNow()` is called after every move, start, and forfeit |
 | `StartPanel` (extends `JPanel`) | Two name boxes, a color choice per player (D11), a mode choice, and a difficulty choice (Easy/Intermediate/Hard, shown only for Vs Computer) that picks one of the three Vs Computer modes. Start calls `startGame` and shows the error, or goes to the board |
-| `BoardPanel` (extends `JPanel`) | 9 buttons (empty ones change color on mouse hover), a status line (`getStatusText()`), and a score bar with both players' W/D/L from `getTotalsFor(name)`. A click calls `makeMove(square)` and shows the error if there is one. New Game shows the "Are you sure?" pop-up when `hasGameInProgress()` is true, then calls `forfeitCurrentGame()` |
+| `BoardPanel` (extends `JPanel`) | 9 buttons (empty ones change color on mouse hover), a status line (`getStatusText()`), and a score bar with both players' W/D/L from `getTotalsFor(name)`. A click calls `makeMove(square)` and shows the error if there is one. New Game calls `MainWindow.showStart()`, which shows the "Are you sure?" pop-up when `quittingCountsAsLoss()` is true, then calls `forfeitCurrentGame()` |
 | `HistoryPanel` (extends `JPanel`) | History list, player and mode filters, the selected game's moves, and the totals table |
 | `PieceColors` | The piece color names (incl. Rainbow) and the Color or rainbow gradient for each (D11). UI only |
 | `SquareButton` (extends `JButton`) | One board square. Draws its emoji piece itself in the player's color or a rainbow gradient |
@@ -247,17 +249,22 @@ BEYOND CSC110: reading and writing files, `try/catch`, `Integer.parseInt`.
 File: `data/games.txt`. One record per line, fields separated by `|`. Moves are square numbers separated by commas.
 Names are written X player first, then O player.
 ```
-NEXT|player1                         ← who goes first next game: player1 or player2
-GAME|xName|oName|mode|result|moves   ← one per completed game (result: win, draw, forfeit)
-CURRENT|xName|oName|mode|moves       ← only if a game is in progress (at most one)
+NEXT|player1                                      ← who goes first next game: player1 or player2
+GAME|xName|oName|mode|size|result|moves|extras    ← one per completed game (result: win, draw, forfeit)
+CURRENT|xName|oName|mode|size|moves|extras        ← only if a game is in progress (at most one)
 ```
+`size` is 3 or 8. A move that is an erase is saved as `-(square + 1)`. `extras` are the things that change
+the board without being a turn (D20): `3:B:8` = before turn 3, Block square 8; `3:E:4` = Chaos erased square 4;
+`3:M:4:7` = Chaos moved a piece from 4 to 7. An empty moves or extras list is written as `-`.
+
 Example:
 ```
 NEXT|player2
-GAME|Ana|Ben|Two Players|win|0,4,1,5,2
-GAME|Computer|Ana|Vs Computer (Hard)|draw|4,0,2,6,3,5,8,1,7
-GAME|Ben|Ana|Two Players|forfeit|4,0
-CURRENT|Ana|Computer|Vs Computer (Easy)|4,0,8
+GAME|Ana|Ben|Two Players|3|win|0,4,1,5,2|-
+GAME|Ben|Ana|Two Players|3|forfeit|4,0|-
+GAME|Cleo|Ana|Two Players|3|win|4,0,-1,8,3,2,5|-
+CURRENT|Ana|Computer|Vs Computer (Easy)|3|4,0,8,2|-
 ```
+`data/games.txt` is the live save file. `data/sample-games.txt` is a clean copy to reset it from.
 The winner isn't saved. Replaying the moves works it out (for a forfeit, the player whose turn it was loses),
 and if the replay doesn't match the saved result, that line is skipped as broken.

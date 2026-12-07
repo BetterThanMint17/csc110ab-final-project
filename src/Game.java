@@ -17,6 +17,7 @@ public class Game {
     public static final String IN_PROGRESS = "in progress";
     public static final String WIN = "win";
     public static final String DRAW = "draw";
+    public static final String FORFEIT = "forfeit"; // someone quit; the other player wins
     public static final int ERASES_PER_PLAYER = 2;
     public static final int CHAOS_CHEATS_3X3 = 5;
     public static final int CHAOS_CHEATS_8X8 = 8;
@@ -38,6 +39,11 @@ public class Game {
     private ArrayList<Block> blocks; // blocks still in effect
     private int xBlocksLeft;
     private int oBlocksLeft;
+    // Things that change the board but aren't turns (blocks and Chaos changes), in the order
+    // they happened. Only used to save and reload a game exactly. Each one is text like
+    // "3:B:8" = before turn 3 (the first turn is 0), Block square 8. "E" = Chaos erased a
+    // square, and "3:M:4:7" = Chaos moved a piece from square 4 to square 7.
+    private ArrayList<String> extras;
 
     // size is 3 (3x3 board) or 8 (8x8 board).
     public Game(String xName, String oName, String mode, int size) {
@@ -52,6 +58,7 @@ public class Game {
         this.oErasesLeft = ERASES_PER_PLAYER;
         this.lockedSquare = -1;
         this.blocks = new ArrayList<Block>();
+        this.extras = new ArrayList<String>();
         if (size == 3) {
             this.chaosCheatsLeft = CHAOS_CHEATS_3X3;
             this.xBlocksLeft = BLOCKS_PER_PLAYER_3X3;
@@ -131,6 +138,7 @@ public class Game {
             return "Not enough open squares left to block.";
         }
         blocks.add(new Block(square, mark, BLOCK_LENGTH));
+        extras.add(moves.size() + ":B:" + square);
         if (mark.equals("X")) {
             xBlocksLeft--;
         } else {
@@ -219,6 +227,7 @@ public class Game {
         board.clear(square);
         lockedSquare = square;
         chaosCheatsLeft--;
+        extras.add(moves.size() + ":E:" + square);
         return true;
     }
 
@@ -240,6 +249,7 @@ public class Game {
         }
         lockedSquare = from;
         chaosCheatsLeft--;
+        extras.add(moves.size() + ":M:" + from + ":" + to);
         return true;
     }
 
@@ -278,6 +288,31 @@ public class Game {
         } else if (board.isFull()) {
             result = DRAW;
         }
+    }
+
+    // Who takes the loss if the game is quit right now: the player whose turn it is.
+    // Against the computer only the human can quit, so it is always the human.
+    public String getForfeitLoserName() {
+        if (!isVsComputer()) {
+            return getCurrentPlayerName();
+        }
+        if (xName.equals(GameManager.COMPUTER_NAME)) {
+            return oName;
+        }
+        return xName;
+    }
+
+    // Quitting a game that is still going: the other player is recorded as the winner.
+    public void forfeit() {
+        if (isOver()) {
+            return;
+        }
+        if (getForfeitLoserName().equals(xName)) {
+            winnerName = oName;
+        } else {
+            winnerName = xName;
+        }
+        result = FORFEIT;
     }
 
     public boolean isOver() {
@@ -334,6 +369,9 @@ public class Game {
         if (result.equals(DRAW)) {
             return "Draw!";
         }
+        if (result.equals(FORFEIT)) {
+            return getLoserName() + " forfeited. " + winnerName + " wins!";
+        }
         return getCurrentPlayerName() + "'s turn (" + getCurrentMark() + ")";
     }
 
@@ -355,6 +393,10 @@ public class Game {
 
     public ArrayList<Integer> getMoves() {
         return moves;
+    }
+
+    public ArrayList<String> getExtras() {
+        return extras;
     }
 
     public String getResult() {
