@@ -64,8 +64,8 @@ Requires Java 21 or newer.
 | `SetupCheckTest` (1) | JUnit itself runs |
 
 **Manual checklist** (17 steps in [docs/02-project-plan.md](02-project-plan.md)):
-<!-- Carlos: run the checklist in the app and write the result here, e.g. "17 of 17 passed on Dec 8" plus anything that failed. -->
-Not recorded yet.
+16 of 16 steps I ran passed on Dec 7 (steps 1-14, 16, and 17). I played through each one in the app by hand.
+Step 15 (run on a fresh download with the sample data) has not been run yet.
 
 ## 6. Known issues / not finished
 - These "Should" ideas from the plan were not built: a W / D / L score bar on the board, highlighting the
@@ -77,16 +77,49 @@ Not recorded yet.
 - The Swing screens have no automated tests; they were checked by hand.
 
 ## 7. Concept connections
-<!-- Filled in after you pick your top 3 ⭐ in docs/concept-map.md. -->
+My top 3 concepts:
+
+| ⭐ Concept | Where in my code | Why it mattered (my words) |
+|---|---|---|
+| Classes & objects | `Game.java:9` → class `Game`; `GameManager.java:59` → `startGame()` | It's handy and ultimately important because each new `Game` is its own thing, an object. Each one plays out differently, with different moves, but it is the same game. |
+| Constructors | `Game.java:49` → `Game(xName, oName, mode, size)` | Constructors matter because they set the board for the next game. |
+| `ArrayList` | `Game.java:114` → `makeMove()` adds to `moves`; `GameManager.java:10` → `history` | The game tracks the history of games played and the moves made by players. |
+
 Full map: [docs/concept-map.md](concept-map.md).
 
 ## 8. How I steered Claude (YOU)
-<!-- 2-3 specific moments from docs/steering-log.md. For each: What did Claude suggest or build? What did you change, and why? Which class or method came out of it? -->
+**1. Who goes first (Nov 25).**
+Claude suggested Player 1 goes first, but I chose to have players switch every game to add some fairness
+between the players. I felt like Player 1 going first every time wasn't completely balanced, and on the
+8x8 board Player 1 would have an advantage every time.
+*What came out of it:* the `boolean` field `player1GoesFirstNext` in `GameManager`, which
+`GameManager.startGame()` reads to decide who plays X and then flips. *Concept:* a `boolean` flag and `if/else`.
+
+**2. A middle difficulty (Nov 30).**
+Claude suggested only Easy and Hard. I wanted an Intermediate level so players who got past the Easy
+difficulty but were struggling against the Hard CPU would have an opportunity to go against a CPU closer
+to their skill level.
+*What came out of it:* `GameManager.pickComputerSquare()`, where Intermediate plays a random square half
+the time and Hard's choice the other half, and the constant `Game.VS_COMPUTER_INTERMEDIATE`.
+*Concept:* `if/else` and `String` constants for the modes.
+
+**3. Chaos stays a secret (Dec 2).**
+I wanted to make the Chaos mode more of a gimmick and a gag, like you see in some games. Claude suggested
+that the player receive a message notifying them that the CPU took or erased a square. I didn't want
+that, mainly so the player would be surprised and go into the game not really knowing what would happen.
+*What came out of it:* `Game.chaosErase()` and `Game.chaosMove()` return a `boolean` and show no message,
+and the Rules tab (`RulesPanel`) leaves Chaos out on purpose. *Concept:* methods with return values.
 
 ## 9. What I learned (YOU)
-<!-- About Java, about building software, about working with AI. Which CSC110 concept do you understand better now, and where in your code did it click? -->
+What surprised me the most about making a whole app (mainly with Claude) is that there is a lot of work
+underneath the hood, which I never expected. It is also a lot more code than I originally thought.
+I am amazed that Claude can do it so quickly. I found out, though, that I lack a little creativity and
+don't always know how to properly steer the AI to get the result I want. I also noticed that the AI isn't
+completely perfect, because a couple of times it erased a feature I had asked it to add.
 
 ## 10. With one more week I would... (YOU)
-<!-- Look at section 6 for ideas. Which one first, and why? -->
+With one more week, I would have liked to add a leaderboard system so players can see the rankings of
+everyone who has played, similar to an arcade machine's leaderboard. I potentially would have also added
+some different board sizes, such as 5x5, instead of sticking with just 3x3 and 8x8.
 
 ## Notes: "In my words" explanations (YOU, optional, from /explain-it)

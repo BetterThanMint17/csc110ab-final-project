@@ -129,3 +129,27 @@ You'll use these in your write-up and slides. Template:
     `docs/decisions.md` but not in the class design.
 - **Next:** Run the 17-step manual checklist, take a screenshot, pick my top 3 concepts, and write
   sections 8-10 in my own words. Then tag `final` and do `/demo-prep`. The final is due Dec 9.
+
+## 2026-12-07: Finish the write-up, top 3 concepts, demo script and slide content
+- **Goal:** Get the final write-up finished today so I can practice tomorrow.
+- **What I asked for:** The next step, then explanations of several concepts, a run of the manual
+  checklist, and `/demo-prep` for the demo script and slide content.
+- **How I steered / corrected Claude:**
+  - Claude started a quiz. I answered the first question, then asked to move it to tomorrow so I
+    could finish the write-up today.
+  - Claude suggested `ArrayList`, `if / else` validation, and calculations as my top 3 concepts. I asked
+    it to explain constructors, calculations, classes & objects, objects holding objects, and methods
+    first, then chose classes & objects, constructors, and `ArrayList` instead.
+  - Out of five steering moments Claude listed, I picked three for the write-up and slides: who goes
+    first, the Intermediate difficulty, and keeping Chaos a secret. I wrote the "why" for each.
+  - I wrote sections 8-10 of the write-up and the three top-concept sentences. Claude fixed spelling
+    and grammar only, and added the class and method names.
+  - Claude told me the checklist was in section 7 of the write-up. It was really in the project plan,
+    and Claude corrected itself when I asked it to open the file.
+- **What I learned:**
+  - A manual test means playing the app by hand and checking each step does what the checklist says.
+  - I said the lists keep track of wins, losses, and draws. Claude corrected me: the lists hold the
+    finished games (`history`) and the moves (`moves`), and the totals are counted from `history`.
+  - The save file doesn't store the winner. Loading replays the moves through `Game.makeMove`.
+- **Next:** Take screenshots, build the slides and export `docs/slides.pdf`, rehearse the demo script,
+  test a fresh download of the repo, do the practice Q&A, then tag `final`. Due Dec 9.

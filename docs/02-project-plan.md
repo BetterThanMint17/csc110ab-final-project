@@ -60,11 +60,11 @@ Tic-tac-toe (Arcade Game). Due Mon Nov 30. Final submission + demo Wed Dec 9.
 ## Build order
 | When | Build | Done? |
 |---|---|---|
-| by Mon Nov 30 | Plan, class design, clickable HTML prototype | ☐ |
-| Nov 30 – Dec 2 | Game rules in the model (F1) + tests, then a Swing board for two players | ☐ |
-| Dec 2 – Dec 4 | Start screen + name rules (F2), computer opponent (F3), forfeit (F4) | ☐ |
-| Dec 4 – Dec 6 | History, filters, review moves, totals (F5–F8) | ☐ |
-| Dec 6 – Dec 7 | Save and reopen (F9) + sample data. **Feature freeze Dec 7** | ☐ |
+| by Mon Nov 30 | Plan, class design, clickable HTML prototype | ☑ |
+| Nov 30 – Dec 2 | Game rules in the model (F1) + tests, then a Swing board for two players | ☑ |
+| Dec 2 – Dec 4 | Start screen + name rules (F2), computer opponent (F3), forfeit (F4) | ☑ |
+| Dec 4 – Dec 6 | History, filters, review moves, totals (F5–F8) | ☑ |
+| Dec 6 – Dec 7 | Save and reopen (F9) + sample data. **Feature freeze Dec 7** | ☑ |
 | Dec 7 – Dec 9 | Bug fixes, theme polish, write-up, slides, demo practice. Test a fresh download. | ☐ |
 
 ## Risks
@@ -78,20 +78,20 @@ Tic-tac-toe (Arcade Game). Due Mon Nov 30. Final submission + demo Wed Dec 9.
 ## Manual test checklist
 | # | Do this | Expect this | Pass? |
 |---|---|---|---|
-| 1 | Start Two Players with names "Ana" and "Ben", play X across the top row | "Ana wins" shows, board stops accepting clicks | ☐ |
-| 2 | Fill the board with no 3 in a row | "Draw" shows | ☐ |
-| 3 | Click a square that's already taken | Error message, turn doesn't change | ☐ |
-| 4 | Start a game with a blank name, then with "Ana" and "ana" | Clear error each time, game doesn't start | ☐ |
-| 5 | Type "Computer" as a human name | Error: that name is reserved | ☐ |
-| 6 | Start Vs Computer and make moves | Computer answers each move with a legal move | ☐ |
-| 7 | Play two games in a row | The other player goes first in game 2 and plays X | ☐ |
-| 8 | Make 2 moves, click New Game, confirm | Player whose turn it was gets a loss marked "forfeit", history still there | ☐ |
-| 9 | Click New Game with no moves made | No game added to history | ☐ |
-| 10 | Open history, filter by "Ana", then by "Vs Computer" | Only matching games show | ☐ |
-| 11 | Select a past game, review its moves | Moves listed in order | ☐ |
-| 12 | Check totals after a few games | Wins/draws/losses match the history, each game counted once | ☐ |
-| 13 | Make 3 moves, close the app, reopen | Same board, same names, same player's turn | ☐ |
-| 14 | Reopen the app | All past games and totals are still there | ☐ |
+| 1 | Start Two Players with names "Ana" and "Ben", play X across the top row | "Ana wins" shows, board stops accepting clicks | ☑ |
+| 2 | Fill the board with no 3 in a row | "Draw" shows | ☑ |
+| 3 | Click a square that's already taken | Error message, turn doesn't change | ☑ |
+| 4 | Start a game with a blank name, then with "Ana" and "ana" | Clear error each time, game doesn't start | ☑ |
+| 5 | Type "Computer" as a human name | Error: that name is reserved | ☑ |
+| 6 | Start Vs Computer and make moves | Computer answers each move with a legal move | ☑ |
+| 7 | Play two games in a row | The other player goes first in game 2 and plays X | ☑ |
+| 8 | Make 2 moves, click New Game, confirm | Player whose turn it was gets a loss marked "forfeit", history still there | ☑ |
+| 9 | Click New Game with no moves made | No game added to history | ☑ |
+| 10 | Open history, filter by "Ana", then by "Vs Computer" | Only matching games show | ☑ |
+| 11 | Select a past game, review its moves | Moves listed in order | ☑ |
+| 12 | Check totals after a few games | Wins/draws/losses match the history, each game counted once | ☑ |
+| 13 | Make 3 moves, close the app, reopen | Same board, same names, same player's turn | ☑ |
+| 14 | Reopen the app | All past games and totals are still there | ☑ |
 | 15 | Run on a fresh download with the sample data | History and totals show right away | ☐ |
-| 16 | Vs Computer (Hard): get two in a row and leave the third square open | Computer blocks that square | ☐ |
-| 17 | Play Vs Computer (Intermediate), then filter history by "Vs Computer (Intermediate)" | That game shows with its difficulty in the mode | ☐ |
+| 16 | Vs Computer (Hard): get two in a row and leave the third square open | Computer blocks that square | ☑ |
+| 17 | Play Vs Computer (Intermediate), then filter history by "Vs Computer (Intermediate)" | That game shows with its difficulty in the mode | ☑ |

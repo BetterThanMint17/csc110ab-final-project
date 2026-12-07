@@ -7,3 +7,5 @@ GAME|Ben|Ana|Two Players|3|forfeit|4,0|-
 GAME|Cleo|Ana|Two Players|3|win|4,0,-1,8,3,2,5|-
 GAME|Ana|Ben|Two Players|8|win|0,8,1,9,2,10,3,11,4|-
 GAME|Ana|Computer|Vs Computer (Easy)|3|forfeit|4,0,8,2|-
+GAME|Ben|Ana|Two Players|3|draw|0,1,4,8,6,3,5,2,7|-
+GAME|Ana|Comput|Two Players|3|forfeit|0,2,4,7,1|-
