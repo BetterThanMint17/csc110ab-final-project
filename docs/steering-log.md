@@ -153,3 +153,19 @@ You'll use these in your write-up and slides. Template:
   - The save file doesn't store the winner. Loading replays the moves through `Game.makeMove`.
 - **Next:** Take screenshots, build the slides and export `docs/slides.pdf`, rehearse the demo script,
   test a fresh download of the repo, do the practice Q&A, then tag `final`. Due Dec 9.
+
+## 2026-12-08: Build the slide deck, export the PowerPoint and PDF
+- **Goal:** Get the slide deck built and uploaded before the Dec 9 presentation.
+- **What I asked for:** Claude to build the slide deck from `docs/slides-content.md`, then a PowerPoint
+  file I could open with my college's PowerPoint.
+- **How I steered / corrected Claude:**
+  - Claude first built the deck as an online page. The link said it didn't exist when I opened it, so
+    I asked for a PowerPoint file instead. Claude built `docs/slides.pptx` on my computer.
+  - I looked through the slides myself and said they look alright.
+  - Claude kept listing an error-message screenshot as a to-do. I asked if it was required. It was only
+    a backup, so I chose to skip it.
+  - I exported `docs/slides.pdf` from PowerPoint and uploaded it to Canvas myself.
+- **What I learned:**
+  - The slide outline changed in the kit update, so the deck is 7 slides plus a 2-slide appendix.
+  - The PDF has to be in `docs/` and on Canvas, not only one of them.
+- **Next:** Test a fresh download of the repo, do the practice Q&A, and rehearse the demo with a timer.

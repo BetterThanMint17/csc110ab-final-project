@@ -7,6 +7,11 @@ Repo: https://github.com/BetterThanMint17/csc110ab-final-project
 
 The speaker notes are a starting point. Say them in your own words.
 
+**Built deck (Dec 7):** https://claude.ai/artifact/9qbMQa5usyrkysRyG2tA8A. It follows the updated outline in
+`docs/reference/slide-deck-outline.md`: 1 the app · 2 features (then the demo) · 3 who goes first ·
+4 Intermediate + Chaos · 5 connecting it to class (my top 3 concepts) · 6 what I learned · 7 Questions? ·
+appendix: my classes, my data. The content below is the draft it was built from.
+
 ---
 
 ## Slide 1: The app & the user
