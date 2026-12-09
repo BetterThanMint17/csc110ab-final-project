@@ -181,7 +181,7 @@ from `history` every time, so a game can't be counted twice."
 - Steering the AI is a skill
 - AI isn't perfect: check its work
 
-**Speaker notes:** Use your own words from section 9 of `docs/final-writeup.md`. One lesson about programming
+**Speaker notes:** Use your own words from section 4 of `docs/final-writeup.md`. One lesson about programming
 and one about working with AI is enough. It's fine to say this out loud and skip the slide.
 
 ---

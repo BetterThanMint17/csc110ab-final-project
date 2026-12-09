@@ -165,6 +165,9 @@ You'll use these in your write-up and slides. Template:
   - Claude kept listing an error-message screenshot as a to-do. I asked if it was required. It was only
     a backup, so I chose to skip it.
   - I exported `docs/slides.pdf` from PowerPoint and uploaded it to Canvas myself.
+  - I asked Claude to confirm the concept map and write-up were complete. The write-up was about 1,890
+    words, and the updated kit asks for one page with five sections, so I said yes to trimming it.
+    Claude kept the parts I wrote word for word and cut the long tables.
 - **What I learned:**
   - The slide outline changed in the kit update, so the deck is 7 slides plus a 2-slide appendix.
   - The PDF has to be in `docs/` and on Canvas, not only one of them.
